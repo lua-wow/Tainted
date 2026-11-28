@@ -13,7 +13,8 @@ APIs and by secret values. Don't assume existing code is correct.
 per-client settings, and no SavedVariables added just to make something configurable.
 Decisions are made in code and constants (`config/settings.lua`). The existing SavedVariables
 hold runtime state only (install flags, tracked values, chat history). If a feature genuinely
-needs new persistent state, explain why before adding it.
+needs new persistent state, explain why before adding it. Edit-addon contract for these:
+[docs/compatibility.md](docs/compatibility.md) → Decisions → SavedVariables.
 
 **Minimalism.** No frameworks, abstractions, compatibility layers, helper systems or
 dependencies unless they solve a real problem. 30 understandable lines beat a 300-line

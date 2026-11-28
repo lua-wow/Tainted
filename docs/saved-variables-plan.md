@@ -36,25 +36,25 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 - [ ] Result recorded in #31
 
 **Phase 1: tolerant readers (#30)**
-- [ ] `gold_proto:UpdateCharacterList` skips non-table entries
-- [ ] `character_proto:UpdateKeyStones` skips non-table entries
-- [ ] `make check` clean
-- [ ] Junk-entry test, no error: Era · TBC · Titan · MoP · Retail · Forever
-- [ ] Gold/keystone tooltips unchanged with existing data
-- [ ] Committed
+- [x] `gold_proto:UpdateCharacterList` skips non-table entries
+- [x] `character_proto:UpdateKeyStones` skips non-table entries
+- [x] `make check` clean
+- [x] Junk-entry test, no error: Era · TBC · Titan · MoP · Retail · Forever
+- [x] Gold/keystone tooltips unchanged with existing data
+- [x] Committed (c5d77f2)
 
 **Phase 2: reset in place (#30)**
-- [ ] `E:ResetDatabase` wipes in place
-- [ ] `make check` clean
-- [ ] `/tainted reset` test passes (edit-addon key gone, install re-ran, history empty): Era · TBC · Titan · MoP · Retail · Forever
-- [ ] Character switch: other character's data intact
-- [ ] Fresh install loads clean
-- [ ] Committed
+- [x] `E:ResetDatabase` wipes in place
+- [x] `make check` clean
+- [x] `/tainted reset` test passes (edit-addon key gone, install re-ran, history empty): Era · TBC · Titan · MoP · Retail · Forever
+- [x] Character switch: other character's data intact
+- [x] Fresh install loads clean
+- [x] Committed (bd14f69)
 
 **Phase 3: contract docs (#30)**
-- [ ] §6.1 bullet in `docs/compatibility.md`
-- [ ] `CLAUDE.md` pointer line
-- [ ] `E.C = C` added, or deferred to Phase 4 (decide)
+- [x] §6.1 bullet in `docs/compatibility.md`
+- [x] `CLAUDE.md` pointer line
+- [x] `E.C = C` deferred to Phase 4 (Tainted_Template doesn't need `C` yet)
 - [ ] Committed, #30 closed
 
 **Open decisions (block Phase 4)**
@@ -67,7 +67,7 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 - [ ] `config/profile.lua` created
 - [ ] `.luacheckrc`: `TaintedSettings`
 - [ ] `E:ResetDatabase` per D3, `reset` help text updated
-- [ ] Test print removed from `config/settings.lua`
+- [x] Test print removed from `config/settings.lua` (c5d77f2)
 - [ ] `make check` clean
 - [ ] Fresh install: defaults, no errors
 - [ ] Override applied (width, file-scope gate, colour)
@@ -100,8 +100,8 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 
 - `Tainted.toc:10`: `## SavedVariables: TaintedDatabase, TaintedChatHistory`; no
   `SavedVariablesPerCharacter` [verified].
-- Uncommitted experiment: `Tainted.toc:11` `## LoadSavedVariablesFirst: 1`, `config/settings.lua:420`
-  `print("SavedVariables First:", TaintedDatabase ~= nil)` [verified].
+- `Tainted.toc:11` `## LoadSavedVariablesFirst: 1` is committed (c5d77f2). The Phase 0 test print
+  was removed in the same commit [verified].
 - Public: `_G.Tainted` = `E` (`core/init.lua:6`). `C`, `A`, `L`, `P` are private, only reachable through `ns`
   (`core/init.lua:9-11`), so edit addons can't reach `C` today [verified].
 - Character key: `E.name`/`E.realm`. On Forever, `E.name` is the full name and `E.realm == ""`
@@ -122,7 +122,7 @@ Known defects [verified]:
 ### Phase 0: `LoadSavedVariablesFirst` on Titan and Retail (prerequisite for #31)
 
 - **Goal:** confirm SVs exist at file scope on every client. Issue: #31.
-- **Tasks:** none in code. Keep the uncommitted `Tainted.toc:11` and `config/settings.lua:420` print.
+- **Tasks:** none in code. `Tainted.toc:11` is committed and the test print removed (c5d77f2).
   Log in on Titan (38002) and Retail (120105) with saved data and note the printed value.
   Result: `true` on all six clients (Era, TBC, Titan, MoP, Retail, Forever) [user-tested].
 - **Depends on:** nothing. Phase 1 doesn't depend on it.
@@ -131,7 +131,7 @@ Known defects [verified]:
   character (no saved entry yet, `TaintedDatabase` still non-nil once any character has data).
 - **Done when:** both clients print `true`, recorded in #31. If either prints `false`, stop: #31 needs
   a re-plan (apply in `E:ADDON_LOADED` and move file-scope `C` reads into module `Init`).
-- **Commits:** none (the print is removed in Phase 4).
+- **Commits:** none (the TOC line and the print removal landed in c5d77f2).
 
 ### Phase 1: tolerant database readers (#30)
 
@@ -210,7 +210,7 @@ Known defects [verified]:
 - **Goal:** `TaintedSettings` profiles are applied over `C` before any module reads it. Issue: #31.
 - **Tasks:**
   - `Tainted.toc`: `## SavedVariables: TaintedSettings, TaintedDatabase, TaintedChatHistory`,
-    keep `## LoadSavedVariablesFirst: 1`, add `config\profile.lua` right after `config\settings.lua`
+    `## LoadSavedVariablesFirst: 1` (already committed), add `config\profile.lua` right after `config\settings.lua`
     (before `core\scaling.lua`; `core/install.lua:120` reads `C` at file scope [verified]).
   - `config/profile.lua` (new): #31's sketch with decision D1 applied. `IsColor`, `IsSavedColor`,
     `Apply` (leaf by leaf, ignores unknown keys and type mismatches), a defaults snapshot
@@ -220,7 +220,6 @@ Known defects [verified]:
   - `.luacheckrc`: add `'TaintedSettings'` to `globals` under "saved variables".
   - `core/database.lua`, `E:ResetDatabase`: reset settings per D3.
   - `core/commands.lua`: `reset` help text states what it resets (incl. the shared profile, per D3).
-  - `config/settings.lua`: remove the `:420` test print.
   - Docs: §6.2 (fill the Phase 3 placeholder, add the `CLAUDE.md` exception).
 - **Depends on:** Phase 0 = `true` on all clients; D1, D2, D3 decided; Phases 1–3 merged.
 - **Risk:**
@@ -251,7 +250,7 @@ Known defects [verified]:
   - Edit addon (Tainted_Template) changing a `C` value at file scope: behaves as D2 says.
 - **Done when:** all tests above pass on every client, `make check` is clean, and #31 can be closed.
 - **Commits:**
-  1. `config: TaintedSettings profiles applied over C at load`  (TOC, `profile.lua`, `.luacheckrc`, print removal)
+  1. `config: TaintedSettings profiles applied over C at load`  (TOC, `profile.lua`, `.luacheckrc`)
   2. `core: reset clears the active settings profile`  (`database.lua`, `commands.lua`)
   3. `docs: settings profiles contract and no-configuration exception (closes #31)`
 
@@ -285,18 +284,20 @@ Proposed wording:
 >   entries. `Tainted.db` is the current character's runtime state. It exists from Tainted's
 >   `ADDON_LOADED`, so it is available at file scope in any addon with `## Dependencies: Tainted`.
 >   Reserved keys: `installed`, `experience`, `money`, `keystone`, `vault`, `role`, `chat`, and any
->   future Tainted key; Tainted never uses an addon's name as a key. Edit addons keep per-character
->   state in `Tainted.db[<addonName>]` and write nowhere else in `TaintedDatabase`. Tainted has no
->   account-wide state for edit addons: declare your own `## SavedVariables`. `/tainted reset` wipes
->   this character's table in place (edit-addon subtables included) and `TaintedChatHistory`, then
->   reloads. Settings profiles: see #31 (pending).
+>   future Tainted key. Tainted's own keys are lowercase words, and it never adds a key that is an
+>   addon folder name. Edit addons keep per-character state in `Tainted.db[<addonName>]` and write
+>   nowhere else in `TaintedDatabase`. Tainted has no account-wide state for edit addons: declare
+>   your own `## SavedVariables`. `/tainted reset` wipes this character's table in place (edit-addon
+>   subtables included) and `TaintedChatHistory`, then reloads. It doesn't touch an edit addon's own
+>   SavedVariables. Edit addons must not write to `Tainted.db` on `PLAYER_LOGOUT`, because that write
+>   would land after the reset's wipe and survive it.
 
 Facts behind it: shape and reset [verified after Phases 1–2]; availability at a dependant's file
 scope [inferred].
 
 ### 6.2 #31 additions (Phase 4)
 
-`docs/compatibility.md`, replace "(pending)" with:
+`docs/compatibility.md`, append to the **SavedVariables** bullet:
 
 > `TaintedSettings` = `{ profiles = { [name] = overrides }, keys = { [characterKey] = name } }`.
 > A profile has `C`'s shape and only the values that differ from `config/settings.lua`. Colours are

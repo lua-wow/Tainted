@@ -101,6 +101,17 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   AuraTrack and RaidDebuffs.
 - **Miscellaneous:** dispels on all Classic clients with per-client data; dungeon portals accept
   per-season data upkeep.
+- **SavedVariables:** `TaintedDatabase` is `realm → character → data`, and readers skip non-table
+  entries. `Tainted.db` is the current character's runtime state. It exists from Tainted's
+  `ADDON_LOADED`, so it is available at file scope in any addon with `## Dependencies: Tainted`.
+  Reserved keys: `installed`, `experience`, `money`, `keystone`, `vault`, `role`, `chat`, and any
+  future Tainted key. Tainted's own keys are lowercase words, and it never adds a key that is an
+  addon folder name. Edit addons keep per-character state in `Tainted.db[<addonName>]` and write
+  nowhere else in `TaintedDatabase`. Tainted has no account-wide state for edit addons: declare your
+  own `## SavedVariables`. `/tainted reset` wipes this character's table in place (edit-addon
+  subtables included) and `TaintedChatHistory`, then reloads. It doesn't touch an edit addon's own
+  SavedVariables. Edit addons must not write to `Tainted.db` on `PLAYER_LOGOUT`, because that write
+  would land after the reset's wipe and survive it.
 
 ## oUF variants
 
