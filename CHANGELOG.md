@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+-   `/tainted reset` empties the character's data and chat history in place, so addons holding `Tainted.db` see the reset ([#30](https://github.com/lua-wow/Tainted/issues/30))
+
 ## [1.7.0] - 2026-11-10
 
 ### Added
