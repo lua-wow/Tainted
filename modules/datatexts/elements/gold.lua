@@ -67,10 +67,12 @@ function gold_proto:UpdateCharacterList(tooltip)
     self.characters = table.wipe(self.characters or {})
 
     for realm, realmData in next, TaintedDatabase do
-        for name, charData in next, realmData do
-            local money = tonumber(charData.money or "")
-            if money then
-                table.insert(self.characters, { realm = realm, name = (name or ""), money = (money or 0) })
+        if type(realmData) == "table" then
+            for name, charData in next, realmData do
+                local money = type(charData) == "table" and tonumber(charData.money or "")
+                if money then
+                    table.insert(self.characters, { realm = realm, name = (name or ""), money = money })
+                end
             end
         end
 	end

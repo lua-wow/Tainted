@@ -8,6 +8,7 @@
 ## IconTexture: Interface\ICONS\Spell_Shadow_Shadowform
 
 ## SavedVariables: TaintedDatabase, TaintedChatHistory
+## LoadSavedVariablesFirst: 1
 
 ## OptionalDeps: Questie [AllowLoadGameType vanilla, tbc, wrath]
 
