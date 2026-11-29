@@ -30,6 +30,7 @@ function E:ResetDatabase()
     table.wipe(self.db)
     table.wipe(TaintedChatHistory)
     TaintedSettings.keys[self.characterKey] = nil
+    TaintedSettings.profiles[self.characterKey] = nil
 end
 
 -- experience bar

@@ -60,7 +60,7 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 **Decisions (were blocking Phase 4)**
 - [x] D1: colour defaults snapshot → (b) plain `{ r, g, b, a }` snapshot
 - [x] D2: edit-addon vs. profile precedence → (a) documented; Options builds from the profile
-- [x] D3: `/tainted reset` and the shared `"Default"` profile → (b) clear this character's key only
+- [x] D3: `/tainted reset` and the shared `"Default"` profile → (b), replaced by (d) per-character default profile
 
 **Phase 4: settings profiles (#31)**
 - [x] `Tainted.toc`: `TaintedSettings`, `config\profile.lua`
@@ -83,6 +83,17 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 - [x] `loadDeprecatedFallbacks` on and off (CVar absent on Era and Forever; untested on Retail, `profile.lua` calls no deprecated API)
 - [x] §6.2 docs + `CLAUDE.md` exception
 - [ ] Committed, #31 closed
+
+**Phase 4b: per-character default profile (D3 = d)**
+- [x] `config/profile.lua`: no `Default`; fallback is `profiles[characterKey]`
+- [x] `E:ResetDatabase` clears `keys` and `profiles` for the character; help text "factory reset"
+- [x] Docs: `docs/compatibility.md`, `CLAUDE.md`
+- [x] Fresh: `TaintedSettings` = `{ keys = {}, profiles = {} }`; `Tainted.profile` = character key
+- [x] Own-profile override applied; `/tainted reset` → back to defaults, own profile gone
+- [x] Shared `Healer`: applied; reset → defaults, `Healer` kept
+- [x] Missing/non-table assignment → own profile, no error
+- [x] Second character unaffected
+- [x] Tested on: Era · Forever
 
 **Inferred items confirmed in-game (§8)**
 - [x] 1. `LoadSavedVariablesFirst` on Titan/Retail
@@ -307,9 +318,15 @@ Known defects [verified]:
 **D3. `/tainted reset` on the shared `"Default"` profile.**
 #31's reset sets `profiles[E.profile] = {}` and clears `keys[E.characterKey]`. On `"Default"` that resets settings for every character that uses it.
 - Options: (a) As in #31, wiping in place (`table.wipe(TaintedSettings.profiles[self.profile])`), with the help text saying it is shared. (b) Reset only this character's assignment (`keys[...] = nil`) and never touch profile contents; profile deletion stays in Tainted_Options. (c) Don't touch `TaintedSettings` on reset.
-- **Decided: (b).** `/tainted reset` stays per-character, as it is today. Clearing profile
-  contents is a Tainted_Options action. If the character is already on `"Default"`, the reset leaves
-  its settings unchanged. Say so in the help text.
+- ~~Decided: (b).~~ Shipped in 06bde2a. In-game, a `Default` override survived the reset, which
+  doesn't match what a reset should do.
+- **Replaced by (d), per-character default profile:** no shared `"Default"`. An unassigned
+  character uses its own profile `profiles[characterKey]`, and sharing is opt-in (assign a named
+  profile in `keys`). `/tainted reset` is a factory reset of the character: it clears `keys[characterKey]`
+  and `profiles[characterKey]`, so the character is back to `config/settings.lua`. Shared profiles are
+  kept. References: Tukui resets the character's own settings (`Core/Install.lua:18-37`); ElvUI's
+  shared `Default` (AceDB `New(..., true)`) is reset only through its options, for every user;
+  ls_UI (AceDB with no default name) gives each character its own profile, the model chosen here.
 
 ## 6. Docs and rules changes
 

@@ -115,7 +115,9 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   `TaintedSettings` = `{ profiles = { [name] = overrides }, keys = { [characterKey] = name } }`.
   A profile has `C`'s shape and only the values that differ from `config/settings.lua`. Colours are
   stored as `{ r, g, b, a }` (0–1). Character key: `"Name - Realm"`, or `"Name"` on Forever.
-  Missing, unknown or non-table profile → `"Default"`. Overrides are applied leaf by leaf at load, and
+  Each character's own profile is named after its character key; sharing a profile means assigning
+  its name in `keys`. Unassigned, missing or non-table profile → the character's own profile
+  (`profiles[characterKey]`), or no overrides if that doesn't exist. Overrides are applied leaf by leaf at load, and
   unknown keys or type mismatches are ignored. Only keys present in `C` can be overridden; in lists,
   existing indices can be replaced but not added or removed; frame references (e.g. `anchor[2]`)
   can't be overridden. Precedence: profile > `config/settings.lua`. An edit addon's change to `E.C`
@@ -123,8 +125,9 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   file scope (module gates, captured values) are fixed before edit addons load.
   Tainted exposes `E.C`, `E.defaults` (colours as plain `{ r, g, b, a }`), `E.profile`,
   `E.characterKey`. Tainted_Options writes `TaintedSettings`, followed by `ReloadUI()`, and builds
-  overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` only clears
-  this character's entry in `keys`.
+  overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` is a factory
+  reset of this character: it also clears its entry in `keys` and its own profile, so it is back to
+  `config/settings.lua`. Shared profiles are kept.
 
 ## oUF variants
 

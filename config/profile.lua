@@ -4,8 +4,6 @@ local E, C = ns.E, ns.C
 --------------------------------------------------
 -- Settings profiles
 --------------------------------------------------
-local DEFAULT_PROFILE = "Default"
-
 local function IsColor(value)
     return type(value) == "table" and type(value.GetRGBA) == "function"
 end
@@ -68,19 +66,19 @@ end
 if type(settings.keys) ~= "table" then
     settings.keys = {}
 end
-if type(settings.profiles[DEFAULT_PROFILE]) ~= "table" then
-    settings.profiles[DEFAULT_PROFILE] = {}
-end
 
 local characterKey = (E.realm == "") and E.name or (E.name .. " - " .. E.realm)
 
--- unassigned, missing or non-table profile falls back to Default
+-- an unassigned character, or one assigned a missing or non-table profile, uses its own profile
 local profile = settings.keys[characterKey]
 if profile == nil or type(settings.profiles[profile]) ~= "table" then
-    profile = DEFAULT_PROFILE
+    profile = characterKey
 end
 
-Apply(C, settings.profiles[profile])
+local overrides = settings.profiles[profile]
+if type(overrides) == "table" then
+    Apply(C, overrides)
+end
 
 E.C = C
 E.profile = profile
