@@ -24,7 +24,7 @@ One branch per issue (suggestion only):
 - `issues/settings-profiles` (#31), started from master after #30 is merged.
 
 Why: #30 is small, testable on all clients today and independently revertible. #31 is gated on
-Phase 0 and three open decisions, adds a new SV and needs its own review and rollback.
+Phase 0 and three decisions (now decided), adds a new SV and needs its own review and rollback.
 
 ## Checklist
 
@@ -57,39 +57,42 @@ Clients: Era 11509, TBC 20506, Titan 38002, MoP 50504, Retail 120105, Forever 16
 - [x] `E.C = C` deferred to Phase 4 (Tainted_Template doesn't need `C` yet)
 - [ ] Committed, #30 closed
 
-**Open decisions (block Phase 4)**
-- [ ] D1: colour defaults snapshot
-- [ ] D2: edit-addon vs. profile precedence
-- [ ] D3: `/tainted reset` and the shared `"Default"` profile
+**Decisions (were blocking Phase 4)**
+- [x] D1: colour defaults snapshot → (b) plain `{ r, g, b, a }` snapshot
+- [x] D2: edit-addon vs. profile precedence → (a) documented; Options builds from the profile
+- [x] D3: `/tainted reset` and the shared `"Default"` profile → (b) clear this character's key only
 
 **Phase 4: settings profiles (#31)**
-- [ ] `Tainted.toc`: `TaintedSettings`, `config\profile.lua`
-- [ ] `config/profile.lua` created
-- [ ] `.luacheckrc`: `TaintedSettings`
-- [ ] `E:ResetDatabase` per D3, `reset` help text updated
+- [x] `Tainted.toc`: `TaintedSettings`, `config\profile.lua`
+- [x] `config/profile.lua` created
+- [x] `.luacheckrc`: `TaintedSettings`
+- [x] `E:ResetDatabase` per D3, `reset` help text updated
 - [x] Test print removed from `config/settings.lua` (c5d77f2)
 - [ ] `make check` clean
-- [ ] Fresh install: defaults, no errors
-- [ ] Override applied (width, file-scope gate, colour)
-- [ ] Stale key / type mismatch ignored
-- [ ] Missing profile falls back to `"Default"`
-- [ ] Character switch: per-character profile; Forever key without realm
-- [ ] `/tainted reset` matches D3
+- [x] Fresh install: defaults, no errors
+- [x] Override applied (width, file-scope gate, colour)
+- [x] Stale key / type mismatch ignored
+- [x] Malformed top level (non-table profile) falls back, no error
+- [x] Frame leaf: `anchor[2]` override ignored, `UIParent` untouched
+- [x] List index override (`datatexts.elements[3]`)
+- [x] Missing profile falls back to `"Default"`
+- [x] Character switch: per-character profile; Forever key without realm
+- [x] `/tainted reset` matches D3
 - [ ] Edit-addon `C` change behaves per D2
-- [ ] All tests on: Era · TBC · Titan · MoP · Retail · Forever
-- [ ] `loadDeprecatedFallbacks` on and off
-- [ ] §6.2 docs + `CLAUDE.md` exception
+- [x] All tests on: Era · TBC · Titan · MoP · Retail · Forever (Forever, Era, TBC, MoP done; Retail assumed from Forever; Titan skipped, no client)
+- [x] `loadDeprecatedFallbacks` on and off (CVar absent on Era and Forever; untested on Retail, `profile.lua` calls no deprecated API)
+- [x] §6.2 docs + `CLAUDE.md` exception
 - [ ] Committed, #31 closed
 
 **Inferred items confirmed in-game (§8)**
 - [x] 1. `LoadSavedVariablesFirst` on Titan/Retail
 - [ ] 2. `Tainted.db` exists at a dependant's file scope
 - [ ] 3. Emptied tables persist after reset + reload
-- [ ] 4. Curve object type (moot if D1 = b)
+- [x] 4. Curve object type: moot (D1 = b)
 - [ ] 5. Edit-addon `C` changes run after `profile.lua`
 - [ ] 6. Removed SV dropped on logout
 - [ ] 7. No taint from applying profiles
-- [ ] 8. `E.realm` never nil at load
+- [x] 8. `E.realm` never nil at load (Era, TBC, MoP keys had the realm)
 
 ## 3. Current state
 
@@ -214,12 +217,21 @@ Known defects [verified]:
     (before `core\scaling.lua`; `core/install.lua:120` reads `C` at file scope [verified]).
   - `config/profile.lua` (new): #31's sketch with decision D1 applied. `IsColor`, `IsSavedColor`,
     `Apply` (leaf by leaf, ignores unknown keys and type mismatches), a defaults snapshot
-    (`E.defaults`) per D1, `TaintedSettings.profiles/keys` init, character key
+    (`E.defaults`) per D1 = (b): recursive copy of `C` where a colour (`type(v.GetRGBA) == "function"`)
+    becomes `{ r, g, b, a }` from `GetRGBA()`, no `CopyTable`, `TaintedSettings.profiles/keys` init, character key
     `(E.realm == "") and E.name or (E.name .. " - " .. E.realm)`, active profile `keys[key]` if it
     exists else `"Default"`, then `E.C`, `E.profile`, `E.characterKey`.
+  - Frame tables (`type(v[0]) == "userdata"`, e.g. `UIParent` in `unitframes.classpower.anchor`,
+    `config/settings.lua:210` [verified]) are leaves: the snapshot keeps the reference, `Apply` never
+    recurses into or replaces them.
+  - Type guards: `TaintedSettings`, `profiles`, `keys` and the active profile must be tables
+    (replace a non-table `TaintedSettings`/`profiles`/`keys` with `{}`; treat a non-table profile as
+    missing → `"Default"`, and a non-table `"Default"` as `{}`). Errors here run at file load and stop the rest of Tainted loading.
   - `.luacheckrc`: add `'TaintedSettings'` to `globals` under "saved variables".
-  - `core/database.lua`, `E:ResetDatabase`: reset settings per D3.
-  - `core/commands.lua`: `reset` help text states what it resets (incl. the shared profile, per D3).
+  - `core/database.lua`, `E:ResetDatabase`: `TaintedSettings.keys[self.characterKey] = nil` (D3 = b);
+    profile contents untouched.
+  - `core/commands.lua`: `reset` help text states what it resets, and that a character on
+    `"Default"` keeps its settings (D3).
   - Docs: §6.2 (fill the Phase 3 placeholder, add the `CLAUDE.md` exception).
 - **Depends on:** Phase 0 = `true` on all clients; D1, D2, D3 decided; Phases 1–3 merged.
 - **Risk:**
@@ -228,10 +240,21 @@ Known defects [verified]:
   - SV compatibility: new SV only; `TaintedDatabase`/`TaintedChatHistory` shape unchanged. No migration.
   - Rollback: code revert is clean. Removing `TaintedSettings` from the TOC makes WoW drop the saved
     profiles on next logout [inferred]: not reversible for players' data (acceptable per #31).
-  - Taint: [inferred] none. Plain Lua tables at load, no secure frames touched.
+  - Taint: [inferred] none. Plain Lua tables at load, no secure frames touched, provided frame
+    tables are leaves: `C` holds `UIParent` (`classpower.anchor[2]`), and without that guard a saved
+    `anchor = { [2] = { ... } }` would make `Apply` write saved values onto `UIParent`, and the snapshot
+    would recurse through it [verified by reading the sketch].
   - `E:CreateColor` divides by 255 if any channel > 1 (`libs/oUF/colors.lua:62-65`) [verified]: only
-    0–1 saved values are valid.
-  - `Apply` can't override `nil` defaults or add/remove list entries (e.g. `datatexts.elements`) [verified by reading the sketch].
+    0–1 saved values are valid. `IsSavedColor` doesn't range-check; documented, not guarded.
+  - `Apply` can't override `nil` defaults: settings defaulted with `or` at the read site have no key in
+    `C` (e.g. `C.auras.size or 30`, `auras/mainline/aura.lua:17`) [verified]. In lists it can replace
+    existing indices with same-type values (`datatexts.elements[3] = "Time"` works) but can't add
+    indices, shorten a list or replace a frame entry (`anchor[2]`) [verified by reading the sketch].
+  - D2 precedence is partial: Tainted's file-scope reads of `C` run before any edit addon loads
+    (gates and captured values, e.g. `swing_timer.lua:13-18`, `mirror_timer.lua:15`,
+    `auras/mainline/aura.lua:17-18`, `core/install.lua:120`) [verified]. For those settings an edit
+    addon's file-scope `E.C` change is ignored; it wins only for values read at `PLAYER_LOGIN` or later
+    (`E:InitModules`, `core/core.lua`). Same as today against `config/settings.lua`; only the wording changes.
 - **Test in-game** (all six clients, `loadDeprecatedFallbacks` on and off):
   - Fresh install: defaults, no errors; `/dump TaintedSettings` → `profiles.Default = {}`, `keys = {}`.
   - Existing profile: `/run TaintedSettings.profiles.Default = { unitframes = { player = { width = 300 } } }`,
@@ -240,37 +263,51 @@ Known defects [verified]:
   - File-scope gate honored: flip `chat.history.enabled` (any client) or `blizzard.talkinghead`
     (Retail/Forever), `/reload`.
   - Colour: `datatexts.colors.text = { r = 1, g = 0, b = 0 }`, `/reload` → red text; `E.defaults`
-    colour shape matches D1.
+    `/dump Tainted.defaults.datatexts.colors.text` → plain `{ r, g, b, a }`, no methods (D1).
   - Stale key (`profiles.Default.foo = 1`) and type mismatch (`unitframes.player.width = "x"`) →
     no error, ignored.
+  - Malformed top level: `TaintedSettings.profiles.Default = 5`, `/reload` → no error, defaults;
+    `/dump TaintedSettings.profiles.Default` → `{}`. Same with `keys[Tainted.characterKey] = "X"` and
+    `profiles.X = "y"` → falls back to `"Default"`.
+  - Frame leaf: `profiles.Default = { unitframes = { classpower = { anchor = { [2] = { foo = 1 } } } } }`,
+    `/reload` → no error, `/dump UIParent.foo` → nil, class power bar in place.
+  - List index: `datatexts.elements = { [3] = "Time" }`, `/reload` → slot 3 shows the clock (an unregistered name leaves the slot blank).
   - Missing profile: `keys[Tainted.characterKey] = "Missing"`, `/reload` → `/dump Tainted.profile` → `"Default"`.
   - Character switch: one character on `"Healer"`, another on `"Default"`; each sees its own.
     Forever key has no realm.
-  - `/tainted reset`: result matches D3; `Tainted.db` and chat history wiped as in Phase 2.
-  - Edit addon (Tainted_Template) changing a `C` value at file scope: behaves as D2 says.
+  - `/tainted reset` on a character assigned to `"Healer"`: after reload `Tainted.profile` → `"Default"`,
+    `keys[Tainted.characterKey]` → nil, `profiles.Healer` and `profiles.Default` unchanged (D3);
+    `Tainted.db` and chat history wiped as in Phase 2.
+  - Edit addon (Tainted_Template) changing an `E.C` value at file scope: for a setting read at
+    `PLAYER_LOGIN` or later (e.g. `unitframes.player.width`, read when the frame spawns) its value wins
+    over the profile (D2). Use only such a setting; a file-scope gate or captured value would ignore it.
 - **Done when:** all tests above pass on every client, `make check` is clean, and #31 can be closed.
 - **Commits:**
   1. `config: TaintedSettings profiles applied over C at load`  (TOC, `profile.lua`, `.luacheckrc`)
-  2. `core: reset clears the active settings profile`  (`database.lua`, `commands.lua`)
+  2. `core: reset returns the character to the Default profile`  (`database.lua`, `commands.lua`)
   3. `docs: settings profiles contract and no-configuration exception (closes #31)`
 
-## 5. Open decisions before #31 (all block Phase 4)
+## 5. Decisions before #31 (decided)
 
 **D1. `CopyTable(C)` and colour curve objects.**
 `oUF:CreateColor` gives every colour a `curve` from `C_CurveUtil.CreateColorCurve()` (`libs/oUF/colors.lua:20-25, 62-76`) [verified]. The API docs type it as `LuaColorCurveObject` on every client [verified]. Whether it's userdata (copied by reference, harmless) or a table wrapper (`CopyTable` recurses into it and drops the metatable, so the copy is broken) is [inferred/unknown]. `CopyTable` itself is plain recursive (`Blizzard_SharedXMLBase/TableUtil.lua:218`) [verified].
 - Options: (a) `CopyTable` as in #31, after checking in-game `/dump type(Tainted.defaults.datatexts.colors.text.curve)`. (b) A custom snapshot that stores colours as plain `{ r, g, b, a }` from `GetRGBA` (exists on `ColorMixin` on every client [verified]), the same shape as saved overrides. (c) Snapshot colours with `E:CreateColor(color:GetRGBA())` (real colours, but a new curve object each).
-- **Recommendation: (b).** No curve objects are copied, and Tainted_Options compares like with like.
+- **Decided: (b).** No curve objects are copied, and Tainted_Options compares like with like.
   Cost: `E.defaults` colours have no methods; document it.
 
 **D2. Defaults are captured before edit addons change `C`.**
 `config/profile.lua` runs during Tainted's load, and edit addons (`## Dependencies: Tainted`) run later [inferred, standard WoW load order]. Their file-scope changes to `C` override profile values. Tainted_Options would also see them as differences from `E.defaults` and save them into a profile.
 - Options: (a) Document that edit-addon values take precedence, and that Tainted_Options must treat them as overrides it doesn't own. (b) Tainted re-snapshots `E.C` later (e.g. `PLAYER_LOGIN`) as `E.effective`. That adds a second snapshot and state. (c) Edit addons must not change `C` at all and should use profiles instead.
-- **Recommendation: (a).** No code in Tainted. Edit addons customise by code by design. Write down the precedence (edit addon > profile > `config/settings.lua`).
+- **Decided: (a).** No code in Tainted. Edit addons customise by code by design. Write down the precedence (edit addon > profile > `config/settings.lua`),
+  which holds only for settings read at `PLAYER_LOGIN` or later; file-scope reads in Tainted run
+  before edit addons load (see Phase 4 risks).
+  Tainted_Options builds overrides from `TaintedSettings.profiles[E.profile]` plus pending edits, never
+  from an `E.C` vs `E.defaults` diff, so edit-addon values never leak into a profile.
 
 **D3. `/tainted reset` on the shared `"Default"` profile.**
 #31's reset sets `profiles[E.profile] = {}` and clears `keys[E.characterKey]`. On `"Default"` that resets settings for every character that uses it.
 - Options: (a) As in #31, wiping in place (`table.wipe(TaintedSettings.profiles[self.profile])`), with the help text saying it is shared. (b) Reset only this character's assignment (`keys[...] = nil`) and never touch profile contents; profile deletion stays in Tainted_Options. (c) Don't touch `TaintedSettings` on reset.
-- **Recommendation: (b).** `/tainted reset` stays per-character, as it is today. Clearing profile
+- **Decided: (b).** `/tainted reset` stays per-character, as it is today. Clearing profile
   contents is a Tainted_Options action. If the character is already on `"Default"`, the reset leaves
   its settings unchanged. Say so in the help text.
 
@@ -302,16 +339,22 @@ scope [inferred].
 > `TaintedSettings` = `{ profiles = { [name] = overrides }, keys = { [characterKey] = name } }`.
 > A profile has `C`'s shape and only the values that differ from `config/settings.lua`. Colours are
 > stored as `{ r, g, b, a }` (0–1). Character key: `"Name - Realm"`, or `"Name"` on Forever.
-> Missing or unknown profile → `"Default"`. Overrides are applied leaf by leaf at load, and unknown
-> keys or type mismatches are ignored. Precedence: edit addon > profile > `config/settings.lua`.
-> Tainted exposes `E.C`, `E.defaults`, `E.profile`, `E.characterKey`. Only Tainted_Options writes
-> `TaintedSettings`, followed by `ReloadUI()`.
+> Missing, unknown or non-table profile → `"Default"`. Overrides are applied leaf by leaf at load, and
+> unknown keys or type mismatches are ignored. Only keys present in `C` can be overridden; in lists,
+> existing indices can be replaced but not added or removed; frame references (e.g. `anchor[2]`)
+> can't be overridden. Precedence: profile > `config/settings.lua`. An edit addon's change to `E.C`
+> wins over both only for settings Tainted reads at `PLAYER_LOGIN` or later; settings Tainted reads at
+> file scope (module gates, captured values) are fixed before edit addons load.
+> Tainted exposes `E.C`, `E.defaults` (colours as plain `{ r, g, b, a }`), `E.profile`,
+> `E.characterKey`. Tainted_Options writes `TaintedSettings`, followed by `ReloadUI()`, and builds
+> overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` only clears
+> this character's entry in `keys`.
 
 `CLAUDE.md` → "Philosophy" → **No configuration**, append:
 
 > Exception: `TaintedSettings` holds profiles of overrides of `config/settings.lua`, written by a
 > separate addon (Tainted_Options) and applied once at load. Tainted reads them but never offers
-> options UI, never writes them except on `/tainted reset`, and never changes settings at runtime.
+> options UI, never writes them except clearing this character's key on `/tainted reset`, and never changes settings at runtime.
 > A setting is still defined only in `config/settings.lua`.
 
 ## 7. Out of scope (until a concrete need)
@@ -329,7 +372,7 @@ scope [inferred].
 2. Tainted's `ADDON_LOADED` fires before a dependant addon's files run, so `Tainted.db` exists at
    their file scope (Phase 3 contract).
 3. `ReloadUI()` right after an in-place `table.wipe` persists the emptied tables (Phase 2).
-4. Type of `C_CurveUtil.CreateColorCurve()`'s result and whether `CopyTable` breaks it (D1; moot if (b)).
+4. Type of `C_CurveUtil.CreateColorCurve()`'s result and whether `CopyTable` breaks it: moot, D1 = (b).
 5. Edit addons' file-scope `C` changes run after `config/profile.lua` (D2).
 6. Removing a SV from the TOC drops its saved data on next logout (Phase 4 rollback).
 7. No taint from applying profiles at load (Phase 4).

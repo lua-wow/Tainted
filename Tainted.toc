@@ -7,7 +7,7 @@
 
 ## IconTexture: Interface\ICONS\Spell_Shadow_Shadowform
 
-## SavedVariables: TaintedDatabase, TaintedChatHistory
+## SavedVariables: TaintedSettings, TaintedDatabase, TaintedChatHistory
 ## LoadSavedVariablesFirst: 1
 
 ## OptionalDeps: Questie [AllowLoadGameType vanilla, tbc, wrath]
@@ -42,6 +42,7 @@ locales\init.xml
 
 ## settings
 config\settings.lua
+config\profile.lua
 
 ## core
 core\scaling.lua

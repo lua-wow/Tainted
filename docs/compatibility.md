@@ -112,6 +112,19 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   subtables included) and `TaintedChatHistory`, then reloads. It doesn't touch an edit addon's own
   SavedVariables. Edit addons must not write to `Tainted.db` on `PLAYER_LOGOUT`, because that write
   would land after the reset's wipe and survive it.
+  `TaintedSettings` = `{ profiles = { [name] = overrides }, keys = { [characterKey] = name } }`.
+  A profile has `C`'s shape and only the values that differ from `config/settings.lua`. Colours are
+  stored as `{ r, g, b, a }` (0–1). Character key: `"Name - Realm"`, or `"Name"` on Forever.
+  Missing, unknown or non-table profile → `"Default"`. Overrides are applied leaf by leaf at load, and
+  unknown keys or type mismatches are ignored. Only keys present in `C` can be overridden; in lists,
+  existing indices can be replaced but not added or removed; frame references (e.g. `anchor[2]`)
+  can't be overridden. Precedence: profile > `config/settings.lua`. An edit addon's change to `E.C`
+  wins over both only for settings Tainted reads at `PLAYER_LOGIN` or later; settings Tainted reads at
+  file scope (module gates, captured values) are fixed before edit addons load.
+  Tainted exposes `E.C`, `E.defaults` (colours as plain `{ r, g, b, a }`), `E.profile`,
+  `E.characterKey`. Tainted_Options writes `TaintedSettings`, followed by `ReloadUI()`, and builds
+  overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` only clears
+  this character's entry in `keys`.
 
 ## oUF variants
 

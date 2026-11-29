@@ -32,6 +32,7 @@ globals = {
     -- saved variables
     'TaintedChatHistory',
     'TaintedDatabase',
+    'TaintedSettings',
 
     -- slash commands
     'SLASH_RELOADUI1',
