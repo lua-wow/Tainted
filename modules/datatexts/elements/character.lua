@@ -125,24 +125,25 @@ function character_proto:UpdateKeyStones()
     self.keystones = table.wipe(self.keystones or {})
 
     for realm, realmData in next, TaintedDatabase do
-        for name, charData in next, realmData do
-            local vault = charData.vault
-
-            if KeyStone and charData.keystone then
-                local info = KeyStone:IsCurrentWeek(charData.keystone) and KeyStone:Parse(charData.keystone) or nil
-                if info then
-                    local row = {
-                        realm = realm,
-                        name = name,
-                        keystone = charData.keystone,
-                        level = info.level,
-                        vault = {
-                            level = vault and vault.level or nil,
-                            progress = vault and vault.progress or nil,
-                            threshold = vault and vault.threshold or nil,
+        if type(realmData) == "table" then
+            for name, charData in next, realmData do
+                if KeyStone and type(charData) == "table" and charData.keystone then
+                    local vault = charData.vault
+                    local info = KeyStone:IsCurrentWeek(charData.keystone) and KeyStone:Parse(charData.keystone) or nil
+                    if info then
+                        local row = {
+                            realm = realm,
+                            name = name,
+                            keystone = charData.keystone,
+                            level = info.level,
+                            vault = {
+                                level = vault and vault.level or nil,
+                                progress = vault and vault.progress or nil,
+                                threshold = vault and vault.threshold or nil,
+                            }
                         }
-                    }
-                    table.insert(self.keystones, row)
+                        table.insert(self.keystones, row)
+                    end
                 end
             end
         end

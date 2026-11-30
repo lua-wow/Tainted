@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   Settings profiles saved in `TaintedSettings` and applied over `config/settings.lua` at load, for a separate options addon; each character uses its own profile unless assigned a shared one ([#31](https://github.com/lua-wow/Tainted/issues/31))
+
+### Changed
+
+-   `/tainted reset` empties the character's data and chat history in place, so addons holding `Tainted.db` see the reset ([#30](https://github.com/lua-wow/Tainted/issues/30))
+-   `/tainted reset` is a factory reset of the character: it also clears its own settings profile and profile assignment; shared profiles are kept ([#31](https://github.com/lua-wow/Tainted/issues/31))
+
 ## [1.7.0] - 2026-11-10
 
 ### Added

@@ -27,9 +27,10 @@ function E:InitDatabase()
 end
 
 function E:ResetDatabase()
-    TaintedDatabase[realm][name] = {}
-    TaintedChatHistory = {}
-    self.db = TaintedDatabase[realm][name]
+    table.wipe(self.db)
+    table.wipe(TaintedChatHistory)
+    TaintedSettings.keys[self.characterKey] = nil
+    TaintedSettings.profiles[self.characterKey] = nil
 end
 
 -- experience bar

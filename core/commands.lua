@@ -68,7 +68,7 @@ end
 
 E:AddCommand("", help)
 E:AddCommand("help", help, "Show this help.")
-E:AddCommand("reset", reset, "Reset Tainted settings.")
+E:AddCommand("reset", reset, "Factory reset this character: data, chat history and settings (shared profiles are kept).")
 E:AddCommand("spell", spell, "Look for spell information based on spellID or name.")
 
 SLASH_RELOADUI1 = "/rl"

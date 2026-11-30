@@ -13,7 +13,13 @@ APIs and by secret values. Don't assume existing code is correct.
 per-client settings, and no SavedVariables added just to make something configurable.
 Decisions are made in code and constants (`config/settings.lua`). The existing SavedVariables
 hold runtime state only (install flags, tracked values, chat history). If a feature genuinely
-needs new persistent state, explain why before adding it.
+needs new persistent state, explain why before adding it. Edit-addon contract for these:
+[docs/compatibility.md](docs/compatibility.md) → Decisions → SavedVariables.
+Exception: `TaintedSettings` holds profiles of overrides of `config/settings.lua`, written by a
+separate addon (Tainted_Options) and applied once at load. Tainted reads them but never offers
+options UI, never writes them except clearing this character's assignment and own profile on
+`/tainted reset` (a factory reset of the character), and never
+changes settings at runtime. A setting is still defined only in `config/settings.lua`.
 
 **Minimalism.** No frameworks, abstractions, compatibility layers, helper systems or
 dependencies unless they solve a real problem. 30 understandable lines beat a 300-line
