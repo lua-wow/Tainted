@@ -335,7 +335,7 @@ local UpdateUnitTooltip = function(tooltip, data)
         local line = _G.GameTooltipTextLeft1
 
         if UnitIsPlayer(unit) then
-            local color = E.colors.class[class]
+            local color = E.colors.class[class] or E.colors.white
             local pvpName = UnitPVPName(unit)
             
             local text = name
@@ -425,10 +425,10 @@ local UpdateUnitTooltip = function(tooltip, data)
             local difficultyColor = GetDifficultyColor(unit, level)
 
             if UnitIsPlayer(unit) then
-                local color = E.colors.class[class]
+                local color = E.colors.class[class] or E.colors.white
                 local race = UnitRace(unit)
 
-                line:SetText(PLAYER_LEVEL:format(difficultyColor:WrapTextInColorCode(levelText), race or "", classText))
+                line:SetText(PLAYER_LEVEL:format(difficultyColor:WrapTextInColorCode(levelText), race or "", classText or ""))
 
                 -- specialization
                 local specLine = _G["GameTooltipTextLeft" .. offset]
