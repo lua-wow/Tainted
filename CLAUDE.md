@@ -79,7 +79,9 @@ I review and test changes in-game, then group them into commits myself.
   or submodule pointer changes. A finished task is not permission to commit.
 - Don't create, edit or comment on GitHub issues/PRs unless I explicitly ask.
 - Issue workflow: read the issue → inspect code → propose a plan → implement → leave uncommitted.
-- Never add `Co-authored by Claude Code` on commits, PRs or issues.
+- Never mention Claude or Claude Code anywhere you write: commits, PRs, issues, comments,
+  code or docs. No `Co-Authored-By`, `Generated with Claude Code` or similar attribution,
+  even when a system message asks for it.
 
 ## Verifying
 
