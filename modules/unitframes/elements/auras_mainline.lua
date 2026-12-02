@@ -216,8 +216,9 @@ local function CreateRaidDebuffs(frame, config)
 
     if E.isCamelot then
         -- Forever (1.60.1) ignores RAID_PLAYER_DISPELLABLE/CROWD_CONTROL: the groups would repeat the same
-        -- debuffs. One group instead, dispel types first. The duration cap hides permanent and hour-long
-        -- debuffs such as the camp's Boosted Rest (spell-ID filters don't apply to friendly debuffs).
+        -- debuffs. One group instead, sorted by Blizzard: boss, then priority, then dispellable by the
+        -- player, then any other debuff. The duration cap hides permanent and hour-long debuffs such as
+        -- the camp's Boosted Rest (spell-ID filters don't apply to friendly debuffs).
         element:AddGroup("HARMFUL", {
             maxFrameCount = num,
             sortMethod = AuraContainerSortMethod.UnitFrameDebuff,

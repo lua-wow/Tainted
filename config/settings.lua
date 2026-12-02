@@ -389,13 +389,13 @@ C["unitframes"] = {
         ["tags"] = {
             ["name"] = "[raidcolor][nameshort]|r"
         },
-        -- num, size: Retail only, a centred row of one debuff per priority group
-        -- (dispellable, boss, crowd control, important). One large icon: num = 1, size = 36
-        -- (dispellable only; the groups can't pick the best debuff across categories)
+        -- num, size: Retail/Forever, a centred row of `num` icons. Forever sorts one group by Blizzard's
+        -- priority; Retail shows one debuff per priority group (dispellable, boss, crowd control,
+        -- important), so num = 1 is dispellable only (the groups can't pick the best across categories)
         ["debuffs"] = {
             ["enabled"] = true,
-            ["num"] = 3,
-            ["size"] = 27
+            ["num"] = 1,
+            ["size"] = 32
         },
         -- Retail/Forever: Blizzard-drawn boss mechanic auras, under the debuff row
         ["privateauras"] = {
