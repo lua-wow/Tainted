@@ -348,12 +348,19 @@ end
 
 function E.GetRelativeDifficultyColor(unitLevel, challengeLevel)
     local diff = challengeLevel - unitLevel
-	local trivialLevel = UnitQuestTrivialLevelRange and UnitQuestTrivialLevelRange("player") or GetQuestGreenRange()
+    local fairLevel = E.isStandard and -4 or -2
+    local trivialLevel
+    if E.isCamelot then
+        -- as Blizzard's Forever nameplates; its shared difficulty functions use Retail's ranges
+        trivialLevel = C_QuestLog.GetTrivialRange()
+    else
+        trivialLevel = UnitQuestTrivialLevelRange and UnitQuestTrivialLevelRange("player") or GetQuestGreenRange()
+    end
     if diff >= 5 then
         return E.colors.difficulty["impossible"]
     elseif diff >= 3 then
         return E.colors.difficulty["very_difficult"]
-    elseif diff >= -4 then
+    elseif diff >= fairLevel then
         return E.colors.difficulty["difficult"]
     elseif -diff <= trivialLevel then
         return E.colors.difficulty["standard"]

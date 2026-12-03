@@ -89,6 +89,7 @@ read_globals = {
     'C_PetJournal',
     'C_PlayerInfo',
     'C_PvP',
+    'C_QuestLog',
     'C_Reputation',
     'C_Secrets',
     'C_SpecializationInfo',

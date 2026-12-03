@@ -9,10 +9,11 @@ local DEAD = _G.DEAD or "Dead"
 
 local UnitReaction = _G.UnitReaction
 local UnitIsPlayer = _G.UnitIsPlayer
-local UnitLevel = _G.UnitLevel
+local UnitEffectiveLevel = _G.UnitEffectiveLevel
 local UnitName = _G.UnitName
 local UnitHealth = _G.UnitHealth
 local UnitPower = _G.UnitPower
+local GetDifficultyColor = _G.GetDifficultyColor
 local GetQuestDifficultyColor = _G.GetQuestDifficultyColor
 local UnitIsGroupLeader = _G.UnitIsGroupLeader
 local UnitIsGroupAssistant = _G.UnitIsGroupAssistant
@@ -121,8 +122,16 @@ local tags = {
         return color:GenerateHexColorMarkup()
     end,
     ["difficulty"] = function(unit)
-        local level = UnitLevel(unit)
-        local color = level and GetQuestDifficultyColor(level) or { r = 1, g = 1, b = 1 }
+        local level = UnitEffectiveLevel(unit)
+        local color
+        if E.isStandard and level > 0 then
+            color = GetDifficultyColor(C_PlayerInfo.GetContentDifficultyCreatureForPlayer(unit))
+        else
+            -- "??" units have level -1
+            level = (level > 0) and level or 999
+            color = E.isCamelot and E.GetRelativeDifficultyColor(UnitEffectiveLevel("player"), level)
+                or GetQuestDifficultyColor(level)
+        end
         return ("|cff%.2x%.2x%.2x"):format(color.r * 255, color.g * 255, color.b * 255)
     end,
     -- others
