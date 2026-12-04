@@ -67,8 +67,8 @@ Agreed during the rebuild; don't re-litigate without a new reason.
 - **Action bars:** `countdownForCooldowns` stays in the Core install. Bars 6–8 always exist, off via
   `C.actionbars.bar6/7/8`. Backgrounds follow their Blizzard bar. Main-bar paging is Blizzard's.
 - **Auras:** secret timers show raw seconds (`TruncateWhenZero`), plain ones `E.FormatTime`.
-- **Tooltips:** spell/aura IDs always, NPC ID Shift-only, Era vendor-price line, Blizzard comparison
-  anchoring. Nothing more (pet-battle, talent, recipe, azerite, conduit, totem ID hooks dropped).
+- **Tooltips:** spell/aura IDs always, NPC ID Shift-only, Era vendor-price line, weapon skill
+  on weapons (Forever by skill ID, Era by name), Blizzard comparison anchoring. Nothing more (pet-battle, talent, recipe, azerite, conduit, totem ID hooks dropped).
 - **Blizzard tweaks:** experience keeps every bar that can have data (Azerite, Artifact, Anima, house
   favor on Retail). Objective tracker: Tainted anchor on mainline, Edit Mode fallback. Durability below
   the minimap strip (`C.blizzard.durability`). Ghost uses the taxi button's anchor (Retail, Forever,

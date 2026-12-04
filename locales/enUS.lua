@@ -46,6 +46,9 @@ L.PET_HAPPINESS_STATES = { "Unhappy", "Content", "Happy" }
 L.PET_LOYALTY_GAINING = "gaining"
 L.PET_LOYALTY_LOSING = "losing"
 L.IN_BAG = "In Bag"
+L.WEAPON_SKILL_SWORDS = "Swords"
+L.WEAPON_SKILL_AXES = "Axes"
+L.WEAPON_SKILL_MACES = "Maces"
 
 -- experience
 L.PET_EXPERIENCE = "Pet Experience"

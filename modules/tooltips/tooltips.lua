@@ -5,6 +5,8 @@ local E, C, L, A = ns.E, ns.C, ns.L, ns.A
 local GetGuildInfo = _G.GetGuildInfo
 local GetItemQualityColor = _G.C_Item.GetItemQualityColor
 local GetPetHappiness = _G.GetPetHappiness  -- only classic
+local GetNumSkillLines = _G.GetNumSkillLines  -- only classic
+local GetSkillLineInfo = _G.GetSkillLineInfo  -- only classic
 local UnitCanAttack = _G.UnitCanAttack
 local UnitClass = _G.UnitClass
 local UnitEffectiveLevel = _G.UnitEffectiveLevel
@@ -30,6 +32,7 @@ local GetQuestDifficultyColor = _G.GetQuestDifficultyColor
 local FACTION_BAR_COLORS = _G.FACTION_BAR_COLORS
 local issecretvalue = _G.issecretvalue
 local ShouldUnitIdentityBeSecret = C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret
+local C_SkillInfo = _G.C_SkillInfo  -- only forever
 
 --------------------------------------------------
 -- Tooltips
@@ -263,6 +266,91 @@ local SetQuantityInBag = function(tooltip, id)
     end
 end
 
+-- weapon skills exist on Forever (skill IDs) and Era (skill names only); not on Cata+ clients
+local GetWeaponSkillInfo
+
+if E.isCamelot and C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
+    -- Blizzard's WEAPON_SUBCLASS_TO_SKILL_ID (Camelot/PaperDollFrameStats.lua) is file-local
+    local SKILL_IDS = {
+        [Enum.ItemWeaponSubclass.Sword1H] = 43,
+        [Enum.ItemWeaponSubclass.Axe1H] = 44,
+        [Enum.ItemWeaponSubclass.Bows] = 45,
+        [Enum.ItemWeaponSubclass.Guns] = 46,
+        [Enum.ItemWeaponSubclass.Mace1H] = 54,
+        [Enum.ItemWeaponSubclass.Sword2H] = 55,
+        [Enum.ItemWeaponSubclass.Staff] = 136,
+        [Enum.ItemWeaponSubclass.Mace2H] = 160,
+        [Enum.ItemWeaponSubclass.Axe2H] = 172,
+        [Enum.ItemWeaponSubclass.Dagger] = 173,
+        [Enum.ItemWeaponSubclass.Thrown] = 176,
+        [Enum.ItemWeaponSubclass.Crossbow] = 226,
+        [Enum.ItemWeaponSubclass.Wand] = 228,
+        [Enum.ItemWeaponSubclass.Polearm] = 229,
+        [Enum.ItemWeaponSubclass.Unarmed] = 162,
+    }
+
+    GetWeaponSkillInfo = function(subclassID)
+        local id = SKILL_IDS[subclassID]
+        local info = id and C_SkillInfo.GetSkillLineInfoByID(id)
+        if info then
+            return info.name, info.rank, info.modifier, info.maxRank
+        end
+    end
+elseif E.isVanilla and GetSkillLineInfo then
+    -- one-handed subclass names differ from their skill names; the others match (enUS; other locales unverified)
+    local SKILL_NAMES = {
+        [Enum.ItemWeaponSubclass.Sword1H] = L.WEAPON_SKILL_SWORDS,
+        [Enum.ItemWeaponSubclass.Axe1H] = L.WEAPON_SKILL_AXES,
+        [Enum.ItemWeaponSubclass.Mace1H] = L.WEAPON_SKILL_MACES,
+    }
+
+    -- skill name -> skill line index; rebuilt on the next hover after the skill lines change
+    local skills
+
+    local frame = CreateFrame("Frame")
+    frame:RegisterEvent("SKILL_LINES_CHANGED")
+    frame:SetScript("OnEvent", function()
+        skills = nil
+    end)
+
+    GetWeaponSkillInfo = function(subclassID)
+        if not skills then
+            skills = {}
+            for index = 1, GetNumSkillLines() do
+                local name, isHeader = GetSkillLineInfo(index)
+                if name and not isHeader then
+                    skills[name] = index
+                end
+            end
+        end
+
+        local name = SKILL_NAMES[subclassID] or C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon, subclassID)
+        local index = name and skills[name]
+        if index then
+            -- collapsing a header shifts the indexes, maybe without SKILL_LINES_CHANGED (unverified)
+            local skillName, _, _, rank, _, modifier, maxRank = GetSkillLineInfo(index)
+            if skillName == name then
+                return name, rank, modifier, maxRank
+            end
+            skills = nil
+        end
+    end
+end
+
+local SetWeaponSkill = function(tooltip, link)
+    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(link)
+    if classID ~= Enum.ItemClass.Weapon then return end
+
+    local name, rank, modifier, maxRank = GetWeaponSkillInfo(subclassID)
+    if not name then return end
+
+    if modifier and modifier ~= 0 then
+        rank = ("%d (%+d)"):format(rank, modifier)
+    end
+    tooltip:AddLine(" ")
+    tooltip:AddDoubleLine(E.colors.yellow:WrapTextInColorCode(name), rank .. "/" .. maxRank, nil, nil, nil, 1.0, 1.0, 1.0)
+end
+
 -- mainline: the Item post-call fires for every tooltip, ShoppingTooltips included
 local UpdateItemTooltip = function(tooltip, data)
     local link
@@ -280,8 +368,22 @@ local UpdateItemTooltip = function(tooltip, data)
     SetItemBorderColor(tooltip, quality)
 
     -- isCraftingReagent is unreliable on Classic (false for herbs and cloth): use stackable instead
-    if stackCount and stackCount > 1 and (tooltip == _G.GameTooltip or tooltip == _G.ItemRefTooltip) then
-        SetQuantityInBag(tooltip, link)
+    if tooltip == _G.GameTooltip or tooltip == _G.ItemRefTooltip then
+        if stackCount and stackCount > 1 then
+            SetQuantityInBag(tooltip, link)
+        end
+    end
+
+    if GetWeaponSkillInfo then
+        SetWeaponSkill(tooltip, link)
+    end
+end
+
+-- classic: comparison tooltips, whose border the GameTooltip_ShowCompareItem hook already colors
+local UpdateShoppingTooltip = function(tooltip)
+    local _, link = tooltip:GetItem()
+    if link then
+        SetWeaponSkill(tooltip, link)
     end
 end
 
@@ -548,6 +650,16 @@ function tooltip_proto:SetupHooks(owner)
                     tooltip:HookScript("OnTooltipAddMoney", OnTooltipAddMoney)
                     tooltip:HookScript("OnTooltipCleared", OnSellPriceCleared)
                     tooltip:HookScript("OnTooltipSetItem", AddSellPrice)
+                end
+            end
+        end
+
+        -- after the sell price hooks, so the skill stays below the sell price
+        if GetWeaponSkillInfo then
+            for _, name in ipairs({ "ShoppingTooltip1", "ShoppingTooltip2", "ItemRefShoppingTooltip1", "ItemRefShoppingTooltip2" }) do
+                local tooltip = _G[name]
+                if tooltip then
+                    tooltip:HookScript("OnTooltipSetItem", UpdateShoppingTooltip)
                 end
             end
         end
