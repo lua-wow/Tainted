@@ -9,12 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
--   Settings profiles saved in `TaintedSettings` and applied over `config/settings.lua` at load, for a separate options addon; each character uses its own profile unless assigned a shared one ([#31](https://github.com/lua-wow/Tainted/issues/31))
+-   Interrupt announcer on Retail and Forever
+-   Swing timer on Era, below the class power
+-   Combat feedback on the player and target frames (Retail, Forever)
+-   Experience bar tooltip shows remaining XP, XP per hour this session and time to level ([#24](https://github.com/lua-wow/Tainted/issues/24))
+-   Weapon skill on weapon tooltips (Forever, Era)
+-   Settings profiles, for a separate options addon ([#31](https://github.com/lua-wow/Tainted/issues/31))
+-   Hooks for edit addons: module `PostInit` ([#29](https://github.com/lua-wow/Tainted/issues/29)) and bar 3 combat fade ([#27](https://github.com/lua-wow/Tainted/issues/27))
 
 ### Changed
 
+-   Swing timer is Tainted's own bar instead of Blizzard's skinned one, so Edit Mode no longer controls it (Forever)
+-   Raid frames show a single, larger debuff (Retail, Forever)
+-   Characters are saved by full name and the realm is hidden in datatext tooltips (Forever)
+-   Gold datatext counts session earned/spent from login instead of the last saved amount, and shows negative values
+-   Warband gold shows on Retail only
+-   Action bar 2 is one frame spanning both halves around bar 1 ([#26](https://github.com/lua-wow/Tainted/issues/26))
 -   `/tainted reset` empties the character's data and chat history in place, so addons holding `Tainted.db` see the reset ([#30](https://github.com/lua-wow/Tainted/issues/30))
 -   `/tainted reset` is a factory reset of the character: it also clears its own settings profile and profile assignment; shared profiles are kept ([#31](https://github.com/lua-wow/Tainted/issues/31))
+-   Retail interface 120107
+-   Fix gold and keystone tooltips listing non-character database entries ([#30](https://github.com/lua-wow/Tainted/issues/30))
+-   Fix character datatext click erroring (Retail, Forever)
+-   Fix level colour on Forever and for "??" units
+-   Fix tooltips erroring on players whose class isn't loaded yet
+-   Fix backdrops still erroring on secret sizes (tooltips)
 
 ## [1.7.0] - 2026-11-10
 
