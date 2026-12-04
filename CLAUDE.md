@@ -48,6 +48,16 @@ architecture win when they conflict.
   `libs/oUF_Classic` (Era, TBC, WotLK, MoP) may be fixed.
 - UI layout/styling work: check against [docs/design.md](docs/design.md) and its reference image.
 
+## Changelog
+
+- For user-visible changes, add or update an entry under `## [Unreleased]` in `CHANGELOG.md`,
+  in the same edit. Skip internal changes (CI, docs, refactors, submodule bumps without visible effect).
+- Match the existing style: `Added` / `Changed`, fixes as `Fix …` under `Changed`, affected clients
+  in parentheses, issue links as `([#N](https://github.com/lua-wow/Tainted/issues/N))`.
+- Keep entries brief: say what changed or what the new feature is, not how it works or why.
+  No implementation details or limitations; the issue link carries the details.
+- If a change is reverted or reworked, update its entry; never add a version heading.
+
 ## Compatibility
 
 - One `Tainted.toc` serves every client; never add `Tainted_*.toc`. Client-specific files are

@@ -26,7 +26,7 @@
             "Bash(git push:*)",
             "Bash(git submodule update:*)",
             "Edit(./libs/oUF/**)",
-            "Edit(~/.github/addons/refs/**)"
+            "Edit(~/.github/lua-wow/refs/**)"
         ],
         "additionalDirectories": [
             "../refs"
