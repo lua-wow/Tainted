@@ -541,14 +541,6 @@ function character_proto:GetSpellBonusDamage()
     return minValue
 end
 
-function character_proto:OnMouseDown()
-    if InCombatLockdown() then
-        E:print(ERR_NOT_IN_COMBAT)
-    else
-        ToggleCharacter("PaperDollFrame") 
-	end
-end
-
 local SortByDurability = function(a, b)
     if (a.percentage ~= b.percentage) then
         return a.percentage < b.percentage
@@ -609,8 +601,22 @@ function character_proto:Enable()
 	self:SetScript("OnEvent", self.OnEvent)
 	self:SetScript("OnEnter", self.OnEnter)
 	self:SetScript("OnLeave", self.OnLeave)
-	self:SetScript("OnMouseDown", self.OnMouseDown)
 	self:Update()
+
+    -- ToggleCharacter from a tainted click makes Blizzard's CharacterFrame OnShow compare secret
+    -- PlayerFrame health values (Retail, Forever), so click the micro button from secure code instead
+    local button = self.Button
+    if not button then
+        button = CreateFrame("Button", nil, self, "SecureActionButtonTemplate")
+        button:SetAllPoints(self)
+        button:RegisterForClicks("AnyUp", "AnyDown")
+        button:SetAttribute("type", "click")
+        button:SetAttribute("clickbutton", _G.CharacterMicroButton)
+        button:SetScript("OnEnter", function() self:OnEnter() end)
+        button:SetScript("OnLeave", function() self:OnLeave() end)
+        self.Button = button
+    end
+    button:Show()
     return true
 end
 
@@ -623,7 +629,9 @@ function character_proto:Disable()
 	self:SetScript("OnEvent", nil)
 	self:SetScript("OnEnter", nil)
 	self:SetScript("OnLeave", nil)
-	self:SetScript("OnMouseDown", nil)
+    if self.Button then
+        self.Button:Hide()
+    end
     self:Hide()
 end
 
