@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+-   Fix shard transfer alert position, above the left chat (Forever)
+
 ## [1.8.0] - 2026-12-04
 
 ### Added
