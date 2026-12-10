@@ -47,7 +47,7 @@ All Rights Reserved: ideas and findings only, no code. Its claims, **unverified*
 
 ### Tainted
 
-- TEMPORARY probe in `core/development.lua` (`if issecretvalue then`): player/pet
+- Probe (since removed from `core/development.lua`): player/pet
   `UNIT_SPELLCAST_SUCCEEDED` (spell ID, name, `GetTime()`), and INTERRUPTED / CHANNEL_STOP /
   EMPOWER_STOP for other units (secrecy of `unit`, `spellID`, `interruptedBy`, `UnitCanAttack`,
   `castBarID`, `GetTime()`, same frame and delta against the last player/pet cast, event order).
@@ -131,7 +131,6 @@ Tainted:
 
 - `Tainted.toc`: the same three lines as `Interrupts.toc`.
 - `docs/compatibility.md`, `docs/limitations.md`: announcer wording.
-- `core/development.lua`: remove the TEMPORARY probe once findings are recorded here.
 - `docs/tests.md`: test section.
 
 ## Phases

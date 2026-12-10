@@ -51,8 +51,8 @@ Expected readings:
 
 ## Retail/Forever: interrupt announcer (`modules/miscellaneous/interrupts/mainline.lua`)
 
-Plan and findings: `docs/interrupts.md`. Needs a party (a second account for the teammate cases). The
-probe in `core/development.lua` still prints; paste its lines with each result. Run on Retail and Forever.
+Plan and findings: `docs/interrupts.md`. Needs a party (a second account for the teammate cases). Run on
+Retail and Forever.
 
 - [x] Kick a normal cast: one message, `Interrupted with <spell name>!`, in party chat. Forever: works; link showed the rank, now the plain name. Confirmed 2026-11-21.
 - [ ] Kick a channel: one message.
@@ -90,5 +90,5 @@ probe in `core/development.lua` still prints; paste its lines with each result. 
 
 ### Unverified
 
-- [ ] `PLAYER` filter token on party units: cast your own buff on the alt, then `/tauras party1`.
+- [ ] `PLAYER` filter token on party units: cast your own buff on the alt, then `/dump select("#", C_UnitAuras.GetAuraSlots("party1", "HELPFUL|PLAYER")) - 1` (1 = only your buff).
 - [ ] `isBossAura` candidate filter (`auras_mainline.lua:155`): needs a boss debuff.
