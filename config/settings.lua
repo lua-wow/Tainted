@@ -81,7 +81,8 @@ C["blizzard"] = {
     ["mirrortimers"] = true,
     ["swingtimer"] = false,
     ["talkinghead"] = true,
-    ["uiwidgets"] = true
+    ["uiwidgets"] = true,
+    ["wellrested"] = true
 }
 
 C["chat"] = {

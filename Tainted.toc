@@ -90,6 +90,7 @@ modules\blizzard\queue_status.lua
 modules\blizzard\shard_transfer.lua
 modules\blizzard\talkinghead.lua [AllowLoadGameType mainline]
 modules\blizzard\ui_widgets.lua
+modules\blizzard\well_rested.lua [AllowLoadGameType camelot] [ExcludeLoadGameType standard, classic]
 
 ## miscellaneous
 modules\miscellaneous\dispels\init.xml [AllowLoadGameType classic]

@@ -167,7 +167,8 @@ oUF.colors.mirror = {
     DEATH		= oUF:CreateColor(1.0, 0.70, 0.0),
 	BREATH		= oUF:CreateColor(0.0, 0.50, 1.0),
 	EXHAUSTION	= oUF:CreateColor(1.0, 0.90, 0.0),
-	FEIGNDEATH	= oUF:CreateColor(1.0, 0.70, 0.0)
+	FEIGNDEATH	= oUF:CreateColor(1.0, 0.70, 0.0),
+	WELLRESTED	= oUF:CreateColor(0.40, 0.20, 0.80)	-- Cozy Sleeping Bag (Forever)
 }
 
 -- keyed by Enum.PlayerSwingType (Forever only, so the Enum isn't referenced here; Era uses the same values)

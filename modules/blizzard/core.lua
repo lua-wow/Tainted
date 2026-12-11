@@ -20,5 +20,6 @@ function BLIZZARD:Init()
     Load(self.SwingTimer, "Init")
     Load(self.TalkingHead, "Init")
     Load(self.UIWidgets, "Init")
+    Load(self.WellRested, "Init")
     Load(self.ObjectiveTracker, "Load")
 end
