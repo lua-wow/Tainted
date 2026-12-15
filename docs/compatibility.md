@@ -4,11 +4,11 @@ Authoritative for clients, TOC loading, oUF variants, secret values and decision
 
 ## Supported clients
 
-One `Tainted.toc` (`## Interface: 11509, 20506, 38002, 50504, 120105, 16001`):
+One `Tainted.toc` (`## Interface: 11509, 20506, 38002, 50504, 120107, 16001`):
 
 | Client          | Interface | Game type  | Family     | oUF                |
 |:----------------|:----------|:-----------|:-----------|:-------------------|
-| Retail/Midnight | `120105`  | `standard` | `mainline` | `libs\oUF`         |
+| Retail/Midnight | `120107`  | `standard` | `mainline` | `libs\oUF`         |
 | Classic Forever | `16001`   | `camelot`  | `mainline` | `libs\oUF`         |
 | Classic Era     | `11509`   | `vanilla`  | `classic`  | `libs\oUF_Classic` |
 | Classic TBC     | `20506`   | `tbc`      | `classic`  | `libs\oUF_Classic` |

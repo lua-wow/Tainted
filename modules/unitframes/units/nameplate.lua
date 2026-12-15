@@ -14,9 +14,6 @@ local UnitPlayerControlled = _G.UnitPlayerControlled
 local UnitIsTapDenied = _G.UnitIsTapDenied
 local UnitIsPlayer = _G.UnitIsPlayer
 
-local UnitNameplateShowsWidgetsOnly = _G.UnitNameplateShowsWidgetsOnly
-local UnitWidgetSet = _G.UnitWidgetSet
-
 -- Mine
 local selectionTypes = {
 	[0] = 0,
@@ -69,22 +66,7 @@ nameplates_proto.cvars = {
     nameplateShowOnlyNameForFriendlyPlayerUnits = 1,        -- name only, friendly player plates in instances are Blizzard-drawn; default 0
 }
 
-local function UpdateAlpha(self, alpha)
-    if self.Name then self.Name:SetAlpha(alpha) end
-    if self.Health then self.Health:SetAlpha(alpha) end
-    if self.Power then self.Power:SetAlpha(alpha) end
-    if self.TextParent then self.TextParent:SetAlpha(alpha) end
-    if self.Backdrop then self.Backdrop:SetAlpha(alpha) end
-    if self.Backdrop and self.Backdrop.Center then self.Backdrop.Center:SetAlpha(alpha) end
-    if self.Backdrop and self.Backdrop.BottomEdge then self.Backdrop.BottomEdge:SetAlpha(alpha) end
-end
-
 nameplates_proto.SetAddedCallback = function(self, event, unit)
-    if unit then
-        self.showWidgetsOnly = UnitNameplateShowsWidgetsOnly(unit)
-        self.widgetSet = UnitWidgetSet(unit)
-    end
-
     local parent = self:GetParent()
     local blizzPlate = parent.UnitFrame
     self.blizzPlate = blizzPlate
@@ -94,12 +76,6 @@ nameplates_proto.SetAddedCallback = function(self, event, unit)
         self.widgetContainer:SetIgnoreParentAlpha(true)
         self.widgetContainer:ClearAllPoints()
         self.widgetContainer:SetPoint("BOTTOM", self, "BOTTOM")
-    end
-
-    if self.showWidgetsOnly then
-        UpdateAlpha(self, 0)
-    else
-        UpdateAlpha(self, 1)
     end
 end
 
