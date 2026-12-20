@@ -72,6 +72,9 @@ function coords_proto:OnMouseDown()
         self:PrintIDs()
     elseif InCombatLockdown() then
         E:print(ERR_NOT_IN_COMBAT)
+    elseif C_Map.OpenWorldMap and not _G.WorldMapFrame:IsShown() then
+        -- mainline: opens the map without running Blizzard's map code from our click
+        C_Map.OpenWorldMap()
     else
         ToggleWorldMap()
     end
