@@ -120,8 +120,7 @@ if E.isMainline then
         
         local element = self.Health
 
-        -- local isTank = Talents:IsTank()
-        local isTank = false
+        local isTank = Talents:IsTank()
 
         local threat = UnitThreatSituation("player", unit)
         local selection = element:UnitSelectionType(unit, element.considerSelectionInCombatHostile)
@@ -164,6 +163,15 @@ if E.isMainline then
 
         if color then
             element:SetColor(color)
+        end
+    end
+
+    Talents.OnTankChanged = function()
+        for _, nameplate in next, C_NamePlate.GetNamePlates() do
+            local frame = nameplate.unitFrame
+            if frame and frame.Health then
+                frame.Health.UpdateColor(frame, "OnTankChanged", frame.__unit)
+            end
         end
     end
 elseif E.isMists then

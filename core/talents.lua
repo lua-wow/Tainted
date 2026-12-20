@@ -50,6 +50,13 @@ function element_proto:PLAYER_LOGIN()
     else
         self:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", self.unit)
     end
+
+    -- mainline: tank auras and the assigned role count too
+    if self.UpdateTank then
+        self:RegisterEvent("PLAYER_ROLES_ASSIGNED")
+        self:RegisterEvent("GROUP_ROSTER_UPDATE")
+        self:RegisterUnitEvent("UNIT_AURA", self.unit)
+    end
 end
 
 function element_proto:PLAYER_ENTERING_WORLD(...)
@@ -143,10 +150,45 @@ function element_proto:Update()
             self.OnRoleChanged(role)
         end
     end
+
+    if self.UpdateTank then
+        self:UpdateTank()
+    end
 end
 
 function element_proto:IsTank()
     return self.role == TANK
+end
+
+-- mainline: cached apart from `role`, which places the raid frames and shouldn't follow auras.
+-- `self.OnTankChanged()` is called when it changes; the nameplates set it
+if E.isMainline then
+    function element_proto:UpdateTank()
+        local role = E.db and E.db.role
+        local isTank
+        if role then
+            isTank = (role == TANK)
+        elseif C_Secrets.ShouldUnitIdentityBeSecret(self.unit) then
+            return -- keep the last known value
+        else
+            isTank = PlayerUtil.IsPlayerEffectivelyTank() or false
+        end
+
+        if isTank ~= self.isTank then
+            self.isTank = isTank
+            if self.OnTankChanged then
+                self.OnTankChanged()
+            end
+        end
+    end
+
+    function element_proto:IsTank()
+        return self.isTank
+    end
+
+    element_proto.PLAYER_ROLES_ASSIGNED = element_proto.UpdateTank
+    element_proto.GROUP_ROSTER_UPDATE = element_proto.UpdateTank
+    element_proto.UNIT_AURA = element_proto.UpdateTank
 end
 
 function element_proto:IsHealer()
