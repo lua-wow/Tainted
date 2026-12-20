@@ -74,7 +74,7 @@ local tags = {
     -- end,
     -- names
     ["name"] = function(unit, r)
-        local name = UnitName(unit or r) or "???"
+        local name = E.GetUnitName(unit or r) or "???"
         return name
     end,
     ["nameshort"] = function(unit)
@@ -90,12 +90,12 @@ local tags = {
         return E.UTF8Sub(lead .. assist .. name, 10, false)
     end,
     ["namemedium"] = function(unit)
-        local value = UnitName(unit) or "???"
-        return E.UTF8Sub(value, 15, true)
+        local value = E.GetUnitName(unit) or "???"
+        return E.UTF8Sub(value, 20, true)
     end,
     ["namelong"] = function(unit)
-        local value = UnitName(unit) or "???"
-        return E.UTF8Sub(value, 20, true)
+        local value = E.GetUnitName(unit) or "???"
+        return E.UTF8Sub(value, 25, true)
     end,
     -- colors
     ["healthcolor"] = function(unit)

@@ -186,7 +186,7 @@ local function TooltipDataProcessor_UnitAura(tooltip, data)
             local sourceUnit = accessor and accessor(tooltip.processingInfo.getterArgs)
 
             if sourceUnit then
-                local source = UnitName(sourceUnit)
+                local source = E.GetUnitName(sourceUnit)
                 local color = E.GetUnitColor(sourceUnit)
 
                 local left = METADATA:format(SPELL_ID, tostring(id))

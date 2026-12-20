@@ -156,4 +156,12 @@ E.GetClassification = function(value)
 	return symbol ~= "" and symbol .. " " or ""
 end
 
+-- Forever: UnitName returns the surname separately; a secret name can't be joined
+E.GetUnitName = function(unit)
+	if E.isCamelot and not C_Secrets.ShouldUnitIdentityBeSecret(unit) then
+		return NameUtil.GetFullNameWithoutRealm(UnitNameUnmodified(unit))
+	end
+	return (UnitName(unit))
+end
+
 E.Round = round

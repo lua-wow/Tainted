@@ -563,7 +563,7 @@ local UpdateUnitTooltip = function(tooltip, data)
     do
         local target = unit .. "target"
         if UnitExists(target) and not IsSecretUnit(target) then
-            local targetName = UnitName(target)
+            local targetName = E.GetUnitName(target)
             if not IsSecret(targetName) then
                 local color = E.GetUnitColor(target)
                 tooltip:AddLine(TARGET:format(color:WrapTextInColorCode(targetName)), 1, 1, 1)
