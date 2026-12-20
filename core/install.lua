@@ -101,7 +101,7 @@ local variables = {
 	-- quests
 	["autoQuestWatch"] = 1,
 	["autoQuestProgress"] = 1,
-	-- ["instantQuestText"] = 1,
+	["instantQuestText"] = 1,
 
 	-- combat text
 	["enableFloatingCombatText"] = 0,			-- scrolling combat text around the player
