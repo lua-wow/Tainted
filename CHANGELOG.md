@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+-   Nameplates use tank colours when you are tanking (Retail, Forever)
+-   Install turns on instant quest text
+-   Unit frames and nameplates show the surname, except raid and pet (Forever)
+-   Longer names on unit frames before they are cut
+-   Fix coordinates datatext tainting the world map when opening it (Retail, Forever)
+-   Fix target and aura source names missing the surname in tooltips (Forever)
 -   Fix shard transfer alert position, above the left chat (Forever)
 
 ## [1.8.0] - 2026-12-04
