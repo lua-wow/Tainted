@@ -31,7 +31,7 @@ Cataclysm is not supported.
 | **Swing timer**: below the class power                                                                                                             |   —    |   ✅    | ✅  |  —  |   —   |  —  |
 | **Combat feedback** on the player and target frames                                                                                                |   ✅   |   ✅    |  —  |  —  |   —   |  —  |
 | **Nameplates**                                                                                                                                     |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
-| **Minimap**: square minimap with a datatext strip; styled world map with coordinates                                                               |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
+| **Minimap**: square minimap with a datatext strip and addon buttons gathered below it; styled world map with coordinates                           |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Chat**: styled chat frames, history across reloads, copy chat text, clickable URLs                                                               |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Datatexts**: guild, character (durability), friends, system, specialization, gold, time, coordinates, micro menu, voice chat                     |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Action bars**: main, multi bars (6–8 off by default), pet, stance, extra and zone ability buttons, micro menu and bags bars                      |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
@@ -39,9 +39,11 @@ Cataclysm is not supported.
 | **Tooltips**: styled tooltips with extra information such as spell IDs                                                                             |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Bags**: a single bag window with a sort button (Blizzard's sort on Retail and Forever, Tainted's own on Classic)                                 |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Bank**: a single bank window                                                                                                                     |   —    |    —    | ✅  | ✅  |  ✅   | ✅  |
-| **Blizzard UI tweaks**: durability, experience/reputation bars, framerate, mirror timers, objective tracker, queue status, UI widgets              |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
+| **Blizzard UI tweaks**: durability, experience/reputation/house favor bars, framerate, mirror timers, objective tracker, queue status, UI widgets  |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Ghost frame** tweak                                                                                                                              |   ✅   |   ✅    |  —  |  —  |   —   | ✅  |
 | **Talking head**: hidden                                                                                                                           |   ✅   |   ✅    |  —  |  —  |   —   |  —  |
+| **Shard transfer alert**: above the left chat                                                                                                      |   —    |   ✅    |  —  |  —  |   —   |  —  |
+| **Well-Rested timer**: countdown to the next Well-Rested stack on a Cozy Sleeping Bag                                                              |   —    |   ✅    |  —  |  —  |   —   |  —  |
 | **Auto Repair** and **Auto Sell Junk** at merchants                                                                                                |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Auto Screenshots** on level up, achievements, boss kills and Mythic+ completion                                                                  |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
 | **Threat bar**                                                                                                                                     |   ✅   |   ✅    | ✅  | ✅  |  ✅   | ✅  |
@@ -61,6 +63,7 @@ Cataclysm is not supported.
 -   `/tainted dps` - Set the damage role: raid frames stay above the chat.
 -   `/tainted auto` - Clear the manual role and use the detected one.
 -   `/tainted spell <spellID|name>` - Print a spell's name, ID and whether it is known.
+-   `/tainted items` - List equipped gear, bag gear, quest items and, with the bank open, bank items with their itemID.
 -   `/tainted test [boss|arena]` - Show test unit frames with the player as unit (default `boss`).
 -   `/tainted reset` - Factory reset this character (data, chat history, settings profile and assignment; shared profiles are kept) and reload the UI.
 -   `/rl` - Reload the UI.
@@ -74,11 +77,16 @@ Cataclysm is not supported.
 
 ### Datatexts
 
--   `Gold`: `Click` toggles the bags; `Shift-Click` shows the bag slots.
+-   `Gold`: `Click` toggles the bags; `Shift-Click` shows the bag slots when Tainted bags are disabled (Retail and Forever).
 -   `Micro Menu`: `Click` shows the micro menu bar and the game menu.
 -   `Character`: `Click` opens the character frame.
 -   `Time`: `Click` opens the calendar (where it exists); `Right-Click` opens the time manager.
 -   `Coords`: `Click` opens the world map; `Shift-Click` prints map IDs.
+-   `Guild`: `Click` opens the guild frame.
+-   `Friends`: `Click` opens the friends list.
+-   `Specialization`: `Click` opens the talents; `Right-Click` cycles the loot specialization, or swaps the talent group (dual spec) on clients without specializations.
+-   `System`: `Ctrl-Click` or `Alt-Click` frees addon memory.
+-   `Voice Chat`: `Click` opens the chat channels.
 
 > Some datatexts will display extra information while holding `Shift`.
 
@@ -93,15 +101,16 @@ Please report Lua errors as [issues](https://github.com/lua-wow/Tainted/issues).
 1.  Download the latest version of [**Tainted**](https://github.com/lua-wow/Tainted/releases)
 2.  Backup your **Interface** and **WTF** folders.
 3.  Delete the **Cache** and **WTF** folders for a clean install.
-4.  Copy the **Tainted** folder into the client's AddOns folder.
-    - `World of Warcraft/_retail_/Interface/AddOns`
-    - `World of Warcraft/_classic_era_/Interface/AddOns`
+4.  Copy the **Tainted** folder into the client's `Interface/AddOns` folder, e.g.
+    `World of Warcraft/_retail_/Interface/AddOns`.
 5.  Now you're ready to launch World of Warcraft.
+
+On a character's first login, Tainted resets its chat windows and sets the UI scale and some game options.
+
+## Development Setup
 
 To install from git, clone **with submodules**: the bundled libraries in `libs/` and the
 announcer/screenshot modules are git submodules, and the addon won't load without them.
-
-## Development Setup
 
 ### Method 1
 
