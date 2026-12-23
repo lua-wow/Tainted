@@ -6,7 +6,8 @@
             "Bash(gh pr list:*)",
             "Bash(gh pr view:*)",
             "Bash(gh pr diff:*)",
-            "Bash(gh repo view:*)"
+            "Bash(gh repo view:*)",
+            "Edit(../Tainted.wiki)"
         ],
         "deny": [
             "Bash(gh issue close:*)",
@@ -29,7 +30,8 @@
             "Edit(~/.github/lua-wow/refs/**)"
         ],
         "additionalDirectories": [
-            "../refs"
+            "../refs",
+            "../Tainted.wiki"
         ]
     }
 }

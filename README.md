@@ -6,6 +6,8 @@
 inspired by [Tukui](https://www.tukui.org) and built on [oUF](https://github.com/oUF-wow/oUF).
 A single addon folder serves every supported client and should look the same on all of them.
 
+Player documentation and the edit-addon API are on the [wiki](https://github.com/lua-wow/Tainted/wiki).
+
 > Tainted is being revived after a long break. Most modules are done but still **pending in-game
 > verification**; see [known limitations](./docs/limitations.md) and
 > [unverified features](./docs/unverified.md).
@@ -92,7 +94,9 @@ Cataclysm is not supported.
 
 ## Configuration
 
-There is no in-game configuration.
+There is no in-game configuration. [Tainted_Options](https://github.com/lua-wow/Tainted_Options)
+changes the settings in game, and edit addons customize Tainted by code: see the wiki's
+[API](https://github.com/lua-wow/Tainted/wiki/API) page.
 
 Please report Lua errors as [issues](https://github.com/lua-wow/Tainted/issues).
 

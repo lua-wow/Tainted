@@ -57,6 +57,8 @@ architecture win when they conflict.
 - Keep entries brief: say what changed or what the new feature is, not how it works or why.
   No implementation details or limitations; the issue link carries the details.
 - If a change is reverted or reworked, update its entry; never add a version heading.
+- A change to the edit-addon API (the stable surface on the wiki `API` page) always gets an
+  entry, even without a visible effect, and updates the wiki page in the same edit.
 
 ## Compatibility
 
@@ -76,6 +78,16 @@ architecture win when they conflict.
   broad exploration. Map: [docs/references.md](docs/references.md).
 - Blizzard `wow-ui-source` is the API authority. Addon references and their rules: private
   notes (`CLAUDE.local.md`).
+
+## Wiki
+
+- The GitHub wiki is a separate repository, cloned at `../Tainted.wiki`. It holds the player
+  documentation (`Home.md`) and the edit-addon API (`API.md`).
+- Same rules as this repository: edit files, leave changes uncommitted, never commit or push.
+- Write GitHub Markdown, not HTML. Link to this repository with full URLs
+  (`https://github.com/lua-wow/Tainted/blob/master/...`).
+- A user-visible change that affects commands, datatext clicks, the modules table, supported clients
+  or installation also updates `README.md` and `Home.md` in the same edit.
 
 ## Git & GitHub
 
