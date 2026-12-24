@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-23
+
 ### Added
 
 -   Cozy Sleeping Bag timer to the next Well-Rested stack (Forever)
