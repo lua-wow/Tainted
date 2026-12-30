@@ -153,7 +153,12 @@ local tags = {
     -- end
 }
 
+-- stable for edit addons (#11): call before PLAYER_LOGIN, frames compile their tags when built
+function E:AddTag(name, method, events)
+    oUF.Tags.Events[name] = events
+    oUF.Tags.Methods[name] = method
+end
+
 for tag, method in next, tags do
-    oUF.Tags.Events[tag] = events[tag]
-    oUF.Tags.Methods[tag] = method
+    E:AddTag(tag, method, events[tag])
 end

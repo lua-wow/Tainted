@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `Tainted:AddTag` for custom unit frame tags in edit addons ([#11](https://github.com/lua-wow/Tainted/issues/11))
+
 ## [1.9.0] - 2026-12-23
 
 ### Added

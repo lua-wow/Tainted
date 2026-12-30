@@ -128,6 +128,9 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` is a factory
   reset of this character: it also clears its entry in `keys` and its own profile, so it is back to
   `config/settings.lua`. Shared profiles are kept.
+- **Edit-addon tags:** edit addons register custom tags with `E:AddTag(name, method, events)`, before
+  `PLAYER_LOGIN`; Tainted registers its own tags the same way. `E.oUF` is Tainted's embedded oUF,
+  exposed but internal. No `X-oUF`, no oUF global.
 
 ## oUF variants
 
