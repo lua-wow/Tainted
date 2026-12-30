@@ -1,5 +1,8 @@
 local _, ns = ...
-local E, L = ns.E, ns.L
+local E, C, L = ns.E, ns.C, ns.L
+
+if not C.tooltips.enabled then return end
+
 local MODULE = E:GetModule("Tooltips")
 
 -- Blizzard
