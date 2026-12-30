@@ -14,7 +14,6 @@ local Ambiguate = _G.Ambiguate
 local database = TaintedChatHistory
 
 local frame_proto = {
-    threshold = C.chat.history.threshold or 0,
     events = {
         "CHAT_MSG_INSTANCE_CHAT",
         "CHAT_MSG_INSTANCE_CHAT_LEADER",
@@ -86,6 +85,8 @@ function frame_proto:Init()
 
     database = TaintedChatHistory
 
+    -- read at login, so edit addons can change it (#11)
+    self.threshold = C.chat.history.threshold or 0
     if self.threshold <= 0 then return end
 
     for _, event in ipairs(self.events) do

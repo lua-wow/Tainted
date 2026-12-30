@@ -11,7 +11,6 @@ local MODULE = E:GetModule("Blizzard")
 -- Drawn over the mirror timers, in their look.
 if not C.blizzard.wellrested then return end
 
-local texture = C.unitframes.texture
 local font = A.fonts.normal
 
 local RESTING = 1331671
@@ -108,6 +107,7 @@ function WellRested:Init()
 
     self:CreateBackdrop()
 
+    local texture = C.unitframes.texture
     local color = E.colors.mirror.WELLRESTED
 
     local bar = CreateFrame("StatusBar", nil, self)

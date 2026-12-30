@@ -10,22 +10,15 @@ local MODULE = E:GetModule("Blizzard")
 -- reads it before comparing UnitAttackSpeed, which is secret in combat, and errors under taint.
 if not C.blizzard.swingtimer then return end
 
-local texture = C.unitframes.texture
 local font = A.fonts.normal
 
-local width = C.unitframes.classpower.width
-local height = C.unitframes.classpower.height
-local spacing = C.unitframes.classpower.spacing or 5
-
 local SwingTimer = CreateFrame("Frame", "TaintedSwingTimer", UIParent)
--- stands in for the class power: Blizzard tweaks initialise before the unit frames
-SwingTimer:SetPoint(unpack(C.unitframes.classpower.anchor))
-SwingTimer:SetSize(width, height)
 
 local frames = {}
 
 -- shown timers stack downward without gaps; Base methods skip Edit Mode's overrides (and our hook)
 local function Layout()
+    local spacing = C.unitframes.classpower.spacing or 5
     local previous = SwingTimer
     for _, frame in ipairs(frames) do
         if frame:IsShown() then
@@ -38,10 +31,13 @@ end
 
 -- Edit Mode re-applies its width/height on every layout update
 local function Resize(frame)
-    frame:SetSize(width, height)
+    local config = C.unitframes.classpower
+    frame:SetSize(config.width, config.height)
 end
 
 local function Skin(frame)
+    local texture = C.unitframes.texture
+
     -- Blizzard only changes their alpha afterwards
     frame.Background:Hide()
     frame.Border:Hide()
@@ -67,6 +63,12 @@ local function Skin(frame)
 end
 
 function SwingTimer:Init()
+    local config = C.unitframes.classpower
+
+    -- stands in for the class power: Blizzard tweaks initialise before the unit frames
+    self:SetPoint(unpack(config.anchor))
+    self:SetSize(config.width, config.height)
+
     frames[1] = _G.SwingTimerMainHandFrame
     frames[2] = _G.SwingTimerOffHandFrame
     frames[3] = _G.SwingTimerRangedFrame

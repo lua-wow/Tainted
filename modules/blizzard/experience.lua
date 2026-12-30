@@ -741,12 +741,14 @@ end
 --------------------------------------------------
 local frame = CreateFrame("Frame", "TaintedExperienceBar", UIParent)
 frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 10, 220)
-frame:SetSize(C.chat.width, 8)
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:CreateBackdrop()
 
 function frame:OnEvent(event, ...)
     if event == "PLAYER_LOGIN" then
+        -- read at login, so edit addons can change it (#11)
+        self:SetSize(C.chat.width, 8)
+
         self:CreateBar("Experience", experience_proto)
         self:CreateBar("Reputation", reputation_proto)
 

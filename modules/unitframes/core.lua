@@ -423,18 +423,19 @@ function UnitFrames:Init()
         end
 
         if (C.unitframes.nameplate.enabled) then
-            for k, v in next, UnitFrames.Nameplates.cvars do
+            local cvars = UnitFrames.Nameplates:GetCVars()
+            for k, v in next, cvars do
                 local value, _, _, _, _, isSecure, isReadOnly = C_CVar.GetCVarInfo(k)
                 if (not value) then
                     E:error("CVar " .. k .. " is not accessible.")
-                    UnitFrames.Nameplates.cvars[k] = nil
+                    cvars[k] = nil
                 end
             end
 
             local nameplates = self:SpawnNamePlates(addon)
             nameplates:SetSize(200, 20)
 
-            nameplates:SetCVars(UnitFrames.Nameplates.cvars or {})
+            nameplates:SetCVars(cvars)
 
             if UnitFrames.Nameplates.SetAddedCallback then
                 nameplates:SetAddedCallback(UnitFrames.Nameplates.SetAddedCallback)

@@ -4,6 +4,9 @@ local E, C, A = ns.E, ns.C, ns.A
 -- icon coordinates template
 E.IconCoord = { 0.08, 0.92, 0.08, 0.92 }
 
+-- Tainted's embedded oUF, for edit addons (#11); internal, only E:AddTag is stable
+E.oUF = ns.oUF
+
 --------------------------------------------------
 -- Module
 --------------------------------------------------

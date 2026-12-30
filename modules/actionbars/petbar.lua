@@ -8,8 +8,6 @@ local NUM_PET_ACTION_SLOTS = _G.NUM_PET_ACTION_SLOTS or 10
 local element_proto = {
 	name = "PetActionButton",
 	num = NUM_PET_ACTION_SLOTS,
-	size = C.actionbars.pet.size,
-	spacing = C.actionbars.pet.spacing,
 	horizontal = false,
 	-- visibility = "[@pet,exists,nopossessbar] show; hide"
 	visibility = "[@pet,exists,nopetbattle,nooverridebar,nopossessbar] show; hide"
@@ -57,5 +55,7 @@ do
 end
 
 function MODULE:CreatePetBar()
+	element_proto.size = C.actionbars.pet.size
+	element_proto.spacing = C.actionbars.pet.spacing
 	return self:CreateActionBar("PetBar", element_proto)
 end

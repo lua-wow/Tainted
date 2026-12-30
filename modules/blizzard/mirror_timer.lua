@@ -12,12 +12,13 @@ local MIRRORTIMER_NUMTIMERS = _G.MIRRORTIMER_NUMTIMERS
 --------------------------------------------------
 if not C.blizzard.mirrortimers then return end
 
-local texture = C.unitframes.texture
 local font = A.fonts.normal
 
 local MirrorTimer = CreateFrame("Frame", "TaintedMirrorTimer")
 
 function MirrorTimer:Skin(element)
+    local texture = C.unitframes.texture
+
     element:SetHeight(18)
     element:StripTextures()
     element:CreateBackdrop()
@@ -69,7 +70,7 @@ if not MirrorTimerContainer then
                     local color = E.colors.mirror[frame.timer]
                     local statusBar = frame.StatusBar or _G[frame:GetName() .. "StatusBar"]
                     if statusBar then
-                        statusBar:SetStatusBarTexture(texture)
+                        statusBar:SetStatusBarTexture(C.unitframes.texture)
                         statusBar:SetStatusBarColor(color.r, color.g, color.b, color.a or 1)
     
                         if (frame.bg) then
@@ -99,7 +100,7 @@ else
         local statusBar = element.StatusBar
         if (statusBar) then
             local color = E.colors.mirror[timer]
-            statusBar:SetStatusBarTexture(texture)
+            statusBar:SetStatusBarTexture(C.unitframes.texture)
             statusBar:SetStatusBarColor(color.r, color.g, color.b, color.a or 1)
             
             if (element.bg) then
