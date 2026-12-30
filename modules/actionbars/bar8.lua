@@ -4,7 +4,6 @@ local MODULE = E:GetModule("ActionBars")
 
 -- Mine
 local element_proto = {
-    enabled = C.actionbars.bar8,
     name = "MultiBar7Button",
 	horizontal = false
 }
@@ -47,5 +46,6 @@ do
 end
 
 function MODULE:CreateActionBar8()
+	element_proto.enabled = C.actionbars.bar8
 	return self:CreateActionBar("ActionBar8", element_proto)
 end

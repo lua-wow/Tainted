@@ -11,9 +11,6 @@ local GetNumShapeshiftForms = _G.GetNumShapeshiftForms
 local element_proto = {
 	name = "StanceButton",
 	num = NUM_SPECIAL_BUTTONS,
-	size = C.actionbars.stance.size,
-    spacing = C.actionbars.stance.spacing,
-    horizontal = C.actionbars.stance.horizontal,
 	visibility = "[vehicleui][petbattle][overridebar][possessbar] hide; show",
 }
 
@@ -71,6 +68,10 @@ do
 end
 
 function MODULE:CreateStanceBar()
+	element_proto.size = C.actionbars.stance.size
+	element_proto.spacing = C.actionbars.stance.spacing
+	element_proto.horizontal = C.actionbars.stance.horizontal
+
 	local element = self:CreateActionBar("StanceBar", element_proto)
 	
 	element:Update()

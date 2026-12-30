@@ -14,20 +14,11 @@ local SORT_METHODS = {
     ["TIME"] = AuraContainerSortMethod.ExpirationOnly
 }
 
-local size, spacing = C.auras.size or 30, C.auras.spacing or 3
-local rows, cols = C.auras.rows or 3, C.auras.columns or 12
-
--- same steps as the classic header: xOffset = size + spacing + 2, yOffset = size + 12 + spacing + 2
-local layout = {
-    elementSpacing = spacing + 2,
-    lineSpacing = 12 + spacing + 2,
-    elementWidth = size,
-    elementHeight = size
-}
-
+-- sizes are read at login, so edit addons can change them (#11)
 local function InitButton(button)
     local fontObject = E.GetFont(C.auras.font)
     local inset = E.Scale(C.general.border.size or 1)
+    local size = C.auras.size or 30
 
     button:SetSize(size, size)
     button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", -5, -5)
@@ -74,12 +65,14 @@ local function InitEnchant(button)
     button.Border:SetVertexColor(color.r, color.g, color.b)
 end
 
-local function CreateContainer(name, filter)
+local function CreateContainer(name, filter, layout)
+    local rows, cols = C.auras.rows or 3, C.auras.columns or 12
+
     local container = CreateFrame("AuraContainer", name, UIParent, "CustomAuraContainerTemplate")
     container:SetClampedToScreen(true)
     container:SetFlowLayoutAnchorPoint("TOPRIGHT")
     container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Left, AnchorUtil.FlowDirection.Down)
-    container:SetFlowLayoutMaximumLineSize(cols * size + (cols - 1) * layout.elementSpacing)
+    container:SetFlowLayoutMaximumLineSize(cols * layout.elementWidth + (cols - 1) * layout.elementSpacing)
 
     container:AddAuraGroup(filter, filter, {
         maxFrameCount = rows * cols,
@@ -105,14 +98,24 @@ frame:SetScript("OnEvent", function(self, event, ...)
 end)
 
 function frame:PLAYER_LOGIN()
-    self.BuffHeader = CreateContainer("TaintedBuffHeader", "HELPFUL")
+    local size, spacing = C.auras.size or 30, C.auras.spacing or 3
+
+    -- same steps as the classic header: xOffset = size + spacing + 2, yOffset = size + 12 + spacing + 2
+    local layout = {
+        elementSpacing = spacing + 2,
+        lineSpacing = 12 + spacing + 2,
+        elementWidth = size,
+        elementHeight = size
+    }
+
+    self.BuffHeader = CreateContainer("TaintedBuffHeader", "HELPFUL", layout)
     self.BuffHeader:SetPoint("TOPRIGHT", _G.Minimap, "TOPLEFT", -5, 0)
     self.BuffHeader:SetItemEnchantmentLayout(layout)
     for _, slot in next, AuraContainerItemEnchantmentSlot do
         self.BuffHeader:AddItemEnchantment(slot, { initializeFrame = InitEnchant })
     end
 
-    self.DebuffHeader = CreateContainer("TaintedDebuffHeader", "HARMFUL")
+    self.DebuffHeader = CreateContainer("TaintedDebuffHeader", "HARMFUL", layout)
     self.DebuffHeader:SetPoint("TOPRIGHT", _G.Minimap, "BOTTOMLEFT", -5, 30)
 end
 

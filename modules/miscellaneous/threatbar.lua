@@ -77,6 +77,14 @@ function element_proto:OnEvent(event, ...)
         if self.isInit then return end
         
         self:UnregisterEvent("PLAYER_LOGIN")
+
+        -- read at login, so edit addons can change them (#11)
+        local fontObject = E.GetFont(C.miscellaneous.font)
+        self:SetStatusBarTexture(C.miscellaneous.texture)
+        self.Text:SetFontObject(fontObject)
+        self.Value:SetFontObject(fontObject)
+        self.bg.multiplier = C.general.background.multiplier or 0.15
+
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
         self:RegisterEvent("PLAYER_DEAD")
         self:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -100,13 +108,10 @@ function element_proto:OnEvent(event, ...)
     end
 end
 
-local fontObject = E.GetFont(C.miscellaneous.font)
-
 local frame = Mixin(CreateFrame("StatusBar", nil, E.PetHider), element_proto)
 frame:SetPoint("TOP", 0, -10)
 frame:SetSize(230, 18)
 frame:SetFrameStrata("HIGH")
-frame:SetStatusBarTexture(C.miscellaneous.texture)
 frame:SetMinMaxValues(0, 100)
 frame:CreateBackdrop()
 frame:RegisterEvent("PLAYER_LOGIN")
@@ -119,15 +124,12 @@ bg:SetPoint("TOPLEFT", frame, 0, 0)
 bg:SetPoint("BOTTOMRIGHT", frame, 0, 0)
 bg:SetTexture(C.miscellaneous.texture)
 bg:SetColorTexture(0, 0, 0)
-bg.multiplier = C.general.background.multiplier or 0.15
 
 local text = frame:CreateFontString(nil, "OVERLAY")
 text:SetPoint("RIGHT", frame, -10, 0)
-text:SetFontObject(fontObject)
 
 local value = frame:CreateFontString(nil, "OVERLAY")
 value:SetPoint("LEFT", frame, 10, 0)
-value:SetFontObject(fontObject)
 
 frame.bg = bg
 frame.Text = text

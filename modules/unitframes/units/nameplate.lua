@@ -35,36 +35,38 @@ local selectionTypes = {
 --------------------------------------------------
 -- Nameplates
 --------------------------------------------------
-local config = C.unitframes.nameplate
-
 local nameplates_proto = {}
 
 -- reference: https://warcraft.wiki.gg/wiki/Console_variables
 -- default-valued entries reset values stored by older Tainted versions
-nameplates_proto.cvars = {
-    nameplateMaxAlpha = 1.0,                                -- alpha at max distance, default 1.0
-    nameplateMaxAlphaDistance = 40,                         -- distance for max alpha, default 40
-    nameplateMinAlpha = config.minAlpha or 0.6,             -- alpha at min distance, default 0.6
-    nameplateMinAlphaDistance = 10,                         -- distance for min alpha, default 10
-    nameplateSelectedAlpha = config.selectedAlpha or 1.0,   -- target alpha, default 1.0
-    nameplateOccludedAlphaMult = 0.4,                       -- occluded alpha multiplier, default 0.4
+-- built at login, so edit addons can change the C values (#11)
+function nameplates_proto:GetCVars()
+    local config = C.unitframes.nameplate
+    return {
+        nameplateMaxAlpha = 1.0,                                -- alpha at max distance, default 1.0
+        nameplateMaxAlphaDistance = 40,                         -- distance for max alpha, default 40
+        nameplateMinAlpha = config.minAlpha or 0.6,             -- alpha at min distance, default 0.6
+        nameplateMinAlphaDistance = 10,                         -- distance for min alpha, default 10
+        nameplateSelectedAlpha = config.selectedAlpha or 1.0,   -- target alpha, default 1.0
+        nameplateOccludedAlphaMult = 0.4,                       -- occluded alpha multiplier, default 0.4
 
-    nameplateMaxScale = 1.0,                                -- scale at max distance, default 1.0
-    nameplateMinScale = 1.0,                                -- scale at min distance, default 0.8
-    nameplateMinScaleDistance = 10,                         -- distance for min scale, default 10
-    nameplateSelectedScale = config.selectedScale or 1.2,   -- target scale, default 1.2
+        nameplateMaxScale = 1.0,                                -- scale at max distance, default 1.0
+        nameplateMinScale = 1.0,                                -- scale at min distance, default 0.8
+        nameplateMinScaleDistance = 10,                         -- distance for min scale, default 10
+        nameplateSelectedScale = config.selectedScale or 1.2,   -- target scale, default 1.2
 
-    nameplateMaxDistance = E.isStandard and 61 or 41,       -- view distance, default 60 Retail, 41 MoP
+        nameplateMaxDistance = E.isStandard and 61 or 41,       -- view distance, default 60 Retail, 41 MoP
 
-    nameplateStackingTypes = { [Enum.NamePlateStackType.Enemy] = true }, -- bitfield, stack enemies; replaces nameplateMotion
-    nameplateOverlapH = 0.50,                               -- horizontal overlap, default 0.8
-    nameplateOverlapV = 1.10,                               -- vertical overlap, default 1.1
+        nameplateStackingTypes = { [Enum.NamePlateStackType.Enemy] = true }, -- bitfield, stack enemies; replaces nameplateMotion
+        nameplateOverlapH = 0.50,                               -- horizontal overlap, default 0.8
+        nameplateOverlapV = 1.10,                               -- vertical overlap, default 1.1
 
-    nameplateShowAll = 1,                                   -- all unit types (pets, totems...), default 0
-    nameplateShowSelf = 0,                                  -- personal resource display, default 0
-    nameplateShowFriendlyNpcs = 0,                          -- friendly NPC plates
-    nameplateShowOnlyNameForFriendlyPlayerUnits = 1,        -- name only, friendly player plates in instances are Blizzard-drawn; default 0
-}
+        nameplateShowAll = 1,                                   -- all unit types (pets, totems...), default 0
+        nameplateShowSelf = 0,                                  -- personal resource display, default 0
+        nameplateShowFriendlyNpcs = 0,                          -- friendly NPC plates
+        nameplateShowOnlyNameForFriendlyPlayerUnits = 1,        -- name only, friendly player plates in instances are Blizzard-drawn; default 0
+    }
+end
 
 nameplates_proto.SetAddedCallback = function(self, event, unit)
     local parent = self:GetParent()

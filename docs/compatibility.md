@@ -121,8 +121,10 @@ Agreed during the rebuild; don't re-litigate without a new reason.
   unknown keys or type mismatches are ignored. Only keys present in `C` can be overridden; in lists,
   existing indices can be replaced but not added or removed; frame references (e.g. `anchor[2]`)
   can't be overridden. Precedence: profile > `config/settings.lua`. An edit addon's change to `E.C`
-  wins over both only for settings Tainted reads at `PLAYER_LOGIN` or later; settings Tainted reads at
-  file scope (module gates, captured values) are fixed before edit addons load.
+  wins over both only for settings Tainted reads at `PLAYER_LOGIN` or later. Module gates
+  (`if not C.<feature> then return end`) stay at file scope, so they are fixed before edit addons load;
+  so are `general.taintLog` and `miscellaneous.screenshots`. Other values are read at login or later:
+  don't copy a setting into a file-scope local or proto field.
   Tainted exposes `E.C`, `E.defaults` (colours as plain `{ r, g, b, a }`), `E.profile`,
   `E.characterKey`. Tainted_Options writes `TaintedSettings`, followed by `ReloadUI()`, and builds
   overrides from the saved profile plus pending edits, never from `E.C`. `/tainted reset` is a factory

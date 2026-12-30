@@ -29,8 +29,6 @@ local SHOW_GRID_REASON_TAINTED = 0x100
 local actionbar_proto = {
 	enabled = true,
 	num = NUM_ACTIONBAR_BUTTONS,
-	size = C.actionbars.size or 32,
-	spacing = C.actionbars.spacing or 5,
 	horizontal = true,
 	visibility = "[vehicleui][petbattle][overridebar][possessbar] hide; show",
 }
@@ -160,6 +158,10 @@ do
 end
 
 function ActionBars:CreateActionBar(name, element_proto)
+	-- read at login, so edit addons can change them (#11)
+	actionbar_proto.size = C.actionbars.size or 32
+	actionbar_proto.spacing = C.actionbars.spacing or 5
+
 	local element = Mixin(CreateFrame("Frame", "Tainted" .. name, E.PetHider, "SecureHandlerStateTemplate"), actionbar_proto, element_proto)
 	element:SetPoint("CENTER")
 	element:SetSize(0, 0)
